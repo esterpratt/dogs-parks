@@ -1,5 +1,7 @@
 # Multi-owner release: next steps
 
+The current plan inventory, scenario choices, evidence gates and failure responses are in the [release decision tree](MULTI_OWNER_RELEASE_DECISION_TREE.md). It identifies what is still missing before a production execution sheet can be approved.
+
 ## 2026-11-20 compatibility continuation
 
 **Later Docker and production read-only recheck:** `npm run test:supabase` passed against the isolated local stack, including legacy photo reconciliation, retained source files, late uploads, moved/deleted objects, primary selection, and denial of writes to shared dogs. The production migration ledger still has six applied rows; all twelve ownership migration files remain pending. Aggregate production counts were 24 Auth users and profiles, 18 dogs (three soft-deleted), 15 image metadata rows, 21 `users` Storage objects, and zero `dogs` Storage objects. These counts are not a full preservation manifest or file backup.
