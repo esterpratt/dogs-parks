@@ -1,5 +1,15 @@
 # Multi-owner release: next steps
 
+## 2026-11-20 compatibility continuation
+
+Ester reports iOS `1.2.5 (14)` selected for the App Store version with manual release and a working private review account; one submission button was pressed, but the exact App Review state has not been verified. Android `1.0.10 (12)` is attached to Production, but Managed publishing `On` and `Changes in review` have not been verified. Neither platform is confirmed publicly released. Check those console states separately; do not infer a review or release from the draft/build association.
+
+The client backend adapter now consults the existing `SHARED_DOG_OWNERSHIP` compatibility row for its platform and installed build. It keeps solo-dog and legacy-photo calls while that row is disabled or the build is below its minimum, even after the ownership table exists. A missing table also keeps the legacy path; denied or unexpected compatibility queries fail rather than selecting an API by guess. This avoids switching the live web client to `dog_images` metadata merely because the foundation migration created the table. **Before enabling any production platform row**, complete the photo reconciliation and old-client overlap decision in steps 3 and 6, then verify that platform's new client against staging and production. The 60-second client probe cache allows a brief lag after a flag change.
+
+A read-only staging query on 2026-11-20 found `WEB` enabled at minimum build `1`, with `IOS` and `ANDROID` disabled at minimum build `0`. This confirms only the current flags, not old-client behavior or photo preservation. The released old-client service matrix, production PostgreSQL 15 rehearsal, full preservation manifest and restore, and production execution sheet remain open. The known staging `dogs.description` discrepancy remains untouched.
+
+The guarded staging browser ownership journey passed after the adapter change. Three inventoried disposable browser dogs were cleaned up; 10 Storage jobs completed with no failures and the queue had no unfinished jobs. The read-only import verifier checked 1,494 records, 46 retained legacy objects, seven migrated dog objects and three logins. It still failed only on the previously recorded `dogs.description` difference; neither copy was changed. Local Supabase contracts could not start because Docker Desktop was not running. `npm audit` reported 15 findings (0 critical, 6 high, 8 moderate, 1 low); package upgrades remain separate work.
+
 Prepared 2026-10-31. This is the execution order for the next work. It does not authorize a production database change or a store release. Use the detailed [production rollout plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md) for commands, preservation checks, and recovery; use the [release readiness sheet](DOG_OWNERSHIP_RELEASE_READINESS.md) for existing evidence. Recheck all live facts before execution because those documents contain historical snapshots.
 
 The 2026-11-06 security-hotfix preparation and remaining release checks are recorded in [the hotfix checkpoint](NATIVE_SECURITY_HOTFIX_CHECKPOINT.md).

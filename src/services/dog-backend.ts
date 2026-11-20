@@ -1,4 +1,5 @@
 import { supabase } from './supabase-client';
+import { getClientCompatibility } from './dog-ownership';
 
 let backendCheck: Promise<boolean> | null = null;
 let checkedAt = 0;
@@ -6,21 +7,25 @@ const BACKEND_CHECK_LIFETIME_MS = 60_000;
 
 const checkBackend = async (): Promise<boolean> => {
   try {
-    // This table arrives with the ownership foundation. A missing table means
-    // the deployed client must keep using the original solo-dog API.
-    const { error } = await supabase
+    const { p_client_build: clientBuild, p_client_platform: platform } =
+      await getClientCompatibility();
+    // The platform switch stays off during the old-client photo overlap.
+    // Table creation alone must not move this client to dog_images metadata.
+    const { data, error } = await supabase
       .from('app_feature_compatibility')
-      .select('feature')
-      .limit(1);
-    if (!error || error.code === '42501') {
+      .select('enabled,minimum_build')
+      .eq('feature', 'SHARED_DOG_OWNERSHIP')
+      .eq('platform', platform)
+      .single();
+    if (!error && data) {
       checkedAt = Date.now();
-      return false;
+      return !data.enabled || clientBuild < data.minimum_build;
     }
-    if (error.code === 'PGRST205' || error.code === '42P01') {
+    if (error?.code === 'PGRST205' || error?.code === '42P01') {
       checkedAt = Date.now();
       return true;
     }
-    throw error;
+    throw error ?? new Error('Dog backend compatibility is unavailable');
   } catch (error) {
     // A transient error must be retryable instead of locking in a guess.
     backendCheck = null;
@@ -31,8 +36,8 @@ const checkBackend = async (): Promise<boolean> => {
 const usesLegacyDogBackend = (): Promise<boolean> => {
   if (!backendCheck ||
       (checkedAt > 0 && Date.now() - checkedAt > BACKEND_CHECK_LIFETIME_MS)) {
-    // Reprobe during a rollout so an open browser eventually switches to the
-    // new API after the database migration without requiring a tab reload.
+    // Reprobe during a rollout so an open client can follow the explicit
+    // platform enablement without requiring a restart.
     backendCheck = checkBackend();
   }
   return backendCheck;
