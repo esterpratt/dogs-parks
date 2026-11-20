@@ -138,15 +138,6 @@ docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_
   < "${DEPARTURE_ENUMS_MIGRATION}"
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
   < "${TRANSFER_DEPARTURE_MIGRATION}"
-# Apply the notification refinement before running ownership contracts.
-docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
-  < "supabase/migrations/20261011100000_limit_transfer_acceptance_notification.sql"
-
-SUPABASE_LOCAL_URL="${local_api_url}" \
-SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
-SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
-  node --test supabase/tests/local/transfer-departure-contract.test.mjs
-
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
   < "${DELETION_ENUMS_MIGRATION}"
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
@@ -159,8 +150,17 @@ SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
 
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
   < "${CLIENT_CAPABILITY_MIGRATION}"
+# Production applies the notification refinement in timestamp order, after
+# client capabilities; exercise transfer contracts against that final schema.
+docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
+  < "supabase/migrations/20261011100000_limit_transfer_acceptance_notification.sql"
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
   < "${OWNERSHIP_NOTIFICATION_PREFERENCE_MIGRATION}"
+
+SUPABASE_LOCAL_URL="${local_api_url}" \
+SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
+SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
+  node --test supabase/tests/local/transfer-departure-contract.test.mjs
 
 SUPABASE_LOCAL_URL="${local_api_url}" \
 SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
@@ -171,6 +171,11 @@ SUPABASE_LOCAL_URL="${local_api_url}" \
 SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
 SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
   node --test supabase/tests/local/delete-user-contract.test.mjs
+
+SUPABASE_LOCAL_URL="${local_api_url}" \
+SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
+SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
+  node --test supabase/tests/local/released-solo-client-contract.test.mjs
 
 # Apply the additive cutover tool only after the full ownership schema exists.
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \

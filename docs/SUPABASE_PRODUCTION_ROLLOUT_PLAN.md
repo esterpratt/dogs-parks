@@ -45,7 +45,7 @@ Exit: every existing record category has a preservation rule; every migration ha
 
 ## Ordered feature migration inventory
 
-Inspect actual files and history at execution time. These are the twelve feature migrations in the repository, in timestamp order. The isolated contract runner applies the transfer-notification refinement immediately after the transfer migration so that its transfer tests cover the final notification behavior; production migration tooling uses timestamp order. Rehearse the final production order on a disposable restored copy before execution.
+Inspect actual files and history at execution time. These are the twelve feature migrations in the repository, in timestamp order. As of 2026-11-20, the isolated PostgreSQL 15 contract runner applies them in that order and passes on synthetic data. A disposable restored copy with representative production data, database/Storage restore and deployment-interval checks is still required before execution.
 
 | Order | File | Main deployment concern |
 | --- | --- | --- |

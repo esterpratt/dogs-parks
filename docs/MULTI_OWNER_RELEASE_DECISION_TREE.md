@@ -2,14 +2,21 @@
 
 Prepared 2026-11-20. This is a plan inventory, not authorization to publish an app, push `main`, change production, or enable ownership. The detailed procedures remain in [the rollout plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md), [the next-steps record](MULTI_OWNER_NEXT_STEPS.md), and [the release packet](NATIVE_SECURITY_RELEASE_PACKET.md). Recheck every live value before execution.
 
+## 2026-11-20 focused compatibility checks
+
+- The isolated Supabase suite passed after its runner was changed to apply all twelve ownership migrations in timestamp order. Its configured database image is `supabase/postgres:15.8.1.040`. A new contract reconstructed released solo-client table and `users` Storage calls against the upgraded local schema: dog create/read/edit/delete and photo upload/list/move/delete passed. It confirmed that a late legacy photo upload has no `dog_images` row before reconciliation. This is a synthetic local rehearsal, not a restore of production data.
+- The same direct solo-dog and photo calls passed on upgraded staging with a verified synthetic account. Profile, friendship, park and notification reads also passed. The disposable dog and photo objects were removed and a read-only check found no matching leftovers. Staging's legacy photo-write switch was enabled for this test. This does not replace testing an installed old iOS or Android binary, or the old account-deletion call on staging.
+- A production read-only aggregate inventory found 23 public tables, 24 Auth users, 37 `parks` Storage objects, 21 `users` Storage objects, six applied migration versions and twelve pending ownership files. Aggregate integrity checks found no Auth/profile mismatches, active dogs without an owner profile or matching primary member, or image rows whose Storage object is missing. Five legacy dog-photo objects have no image row: one belongs to an active dog with one existing image row; four have no current dog row. Preserve all five and review the active dog's photo in the full manifest before cutover.
+- Automatic approval review rejected a proposed local copy of all production rows and Storage objects as overly broad sensitive-data collection without explicit authorization. The narrower aggregate inventory above succeeded. Full byte checksums, database/Storage backup and restored-copy proof remain open; do not infer them from counts.
+
 ## Current answer: plans are not all executable yet
 
 | Workstream | Prepared | Still needed before execution |
 | --- | --- | --- |
 | Security release in stores | Signed iOS `1.2.5 (14)` and Android `1.0.10 (12)` artifacts and focused iPhone result | Exact Apple review status; Android Managed publishing `On` and `Changes in review`; separate approval for any further submission or public release |
 | Data and photo preservation | Additive copy, retained legacy source paths, service-only write switch, final reconciliation and local contracts | Full current production manifest and independent database/Storage backups with a proved restore; review every exception |
-| Old and mixed clients | Legacy Storage contracts pass locally; the new source has a platform/build compatibility gate | Actual released-client call matrix on fully upgraded staging; decision about how long old photo edits remain supported; bridge if edits must continue after cutover |
-| Production SQL and functions | Twelve ordered migration files, `delete-user` and storage-worker source, stop conditions | Exact PostgreSQL 15 rehearsal; tested write control across the database/Edge gap; credentials and worker schedule; command/checksum/timing sheet |
+| Old and mixed clients | Reconstructed solo-client calls pass locally and on upgraded staging; the new source has a platform/build compatibility gate | Actual installed-binary and remaining service-call matrix; decision about how long old photo edits remain supported; bridge if edits must continue after cutover |
+| Production SQL and functions | Twelve ordered migration files, `delete-user` and storage-worker source; timestamp-order local PostgreSQL 15 contracts pass | Rehearsal on representative restored data; tested write control across the database/Edge gap; credentials and worker schedule; command/checksum/timing sheet |
 | Multi-owner apps | Client journeys and staging Web ownership journey have passed | Higher native build IDs containing the compatibility fix; iOS/Android staging journeys; store approval and actual availability before platform enablement |
 | Observation and recovery | Feature disable, retained sources and forward repair are described | Named operator/window, monitoring thresholds, tested retry and restored backup, and a supported old-client endpoint |
 
