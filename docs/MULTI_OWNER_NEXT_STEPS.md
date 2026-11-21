@@ -1,5 +1,9 @@
 # Multi-owner release: next steps
 
+## 2026-11-21 mixed-photo sequencing correction
+
+A new [staging overlap check](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md) reconstructed the published `e91160c` private-photo calls beside an older client's direct `users` writes. With ownership flags disabled, the published client saw its private image but not two readable older direct images because those writes had no `dog_images` rows. This makes the former step 4 → 5 → 6 order below unsafe as a normal waiting period. The current [ordered release checklist](MULTI_OWNER_TO_STORES_CHECKLIST.md) prepares and publishes new native apps with a tested old-backend fallback first, then places the approved backend migration, old-photo write pause, final reconciliation and enablement in a controlled window. Store review access while the feature is dormant and actual server-side write control remain unresolved gates. No production switch or migration was changed.
+
 ## 2026-11-21 photo-editing decision
 
 Ester chose the simpler **app-update boundary** for old direct `users` photo editing after multi-owner release. Until the new native versions are available and a final cutover is approved, old photo writes stay enabled and the retained source files remain readable. At the approved cutover, stop the copy worker, pause old direct photo writes with the service-only switch, run final reconciliation, drain and verify private copies, and then enable only a tested platform/build. Old installed clients cannot be retrofitted with a new update prompt; their direct upload/delete/main-photo operations will be denied after the boundary. This limitation and the exact user-facing update route must be checked before public rollout. The published security binaries' table-presence behavior and older direct-Storage binaries must both be included in the overlap matrix. No production switch was changed by this decision.
