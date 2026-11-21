@@ -8,6 +8,7 @@ readonly SUPABASE_TEST_WORKDIR="supabase/tests/local"
 readonly EXCLUDED_SERVICES="imgproxy,logflare,postgres-meta,studio,supavisor,vector"
 readonly EXPECTED_SUPABASE_VERSION="2.109.1"
 readonly LOCAL_DB_CONTAINER="supabase_db_dogs-parks-ownership-tests"
+readonly DOG_WRITE_CONTROL_MIGRATION="supabase/migrations/20260927180000_add_dog_migration_write_control.sql"
 readonly OWNERSHIP_HARDENING_MIGRATION="supabase/migrations/20260927193000_harden_existing_dog_ownership.sql"
 readonly MEMBERSHIP_FOUNDATION_MIGRATION="supabase/migrations/20260928120000_add_dog_membership_foundation.sql"
 readonly PRIVATE_IMAGE_FOUNDATION_MIGRATION="supabase/migrations/20261002120000_add_private_dog_image_foundation.sql"
@@ -92,6 +93,14 @@ SUPABASE_LOCAL_URL="${local_api_url}" \
 SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
 SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
   node --test supabase/tests/local/delete-user-pre-migration-contract.test.mjs
+
+docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
+  < "${DOG_WRITE_CONTROL_MIGRATION}"
+
+SUPABASE_LOCAL_URL="${local_api_url}" \
+SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
+SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
+  node --test supabase/tests/local/dog-migration-write-control-contract.test.mjs
 
 # The security contract runs separately so the baseline remains permanent evidence
 # of the behavior that the first additive ownership migration must replace.

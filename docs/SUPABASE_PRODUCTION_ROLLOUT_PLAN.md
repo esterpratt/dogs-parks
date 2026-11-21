@@ -21,7 +21,7 @@ This documentation request is not authorization to execute production mutations.
 ## Current implementation facts and known blockers
 
 - Production reference last audited: `kbsjdfzpeianxhidguam`; reverify identity, schema and migration ledger.
-- Slices 1–10 have passed local tests; feature migrations, current Edge Functions and compatibility changes have not been deployed by this work. Local success does not prove released-client compatibility.
+- Slices 1–10 and the new early dog-migration write-control contract have passed local tests; feature migrations, the new Edge source and compatibility changes have not been deployed by this work. Local success does not prove released-client compatibility.
 - Repository migration history does not describe the full live baseline. Blind `db push`, baseline replay or broad ledger repair is not a release procedure.
 - Feature-disabled migrations still change RLS/grants, metadata writes, Storage permissions, function contracts and `dogs.owner` deletion behavior.
 - `dogs.owner` becomes `ON DELETE RESTRICT`; the new `delete-user` requires the account-erasure preparation RPC. Database/Edge/Auth/Storage changes cannot be deployed in one atomic transaction.
@@ -49,10 +49,11 @@ Exit: every existing record category has a preservation rule; every migration ha
 
 ## Ordered feature migration inventory
 
-Inspect actual files and history at execution time. These are the twelve feature migrations in the repository, in timestamp order. As of 2026-11-20, the isolated PostgreSQL 15 contract runner applies them in that order and passes on synthetic data. A disposable restored copy with representative production data, database/Storage restore and deployment-interval checks is still required before execution.
+Inspect actual files and history at execution time. A new **earlier** local write-control migration now precedes the twelve feature migrations, making thirteen proposed pending files. The isolated PostgreSQL 15 contract runner applies the guard first and the twelve ownership files in order on synthetic data; the latest full run passed. A disposable restored copy with representative production data, staging ledger rehearsal, database/Storage restore and deployment-interval checks is still required before execution. The already-upgraded staging ledger needs an explicit safe command for this earlier file.
 
 | Order | File | Main deployment concern |
 | --- | --- | --- |
+| 0 | `20260927180000_add_dog_migration_write_control.sql` | Starts dog/photo/invitation/profile-deletion writes paused; verify service-only switch, direct Storage and Edge guard before other migrations |
 | 1 | `20260927193000_harden_existing_dog_ownership.sql` | RLS/grants/direct-write changes; legacy client operations |
 | 2 | `20260928120000_add_dog_membership_foundation.sql` | Reconcile prototype, membership history/invariants, disabled compatibility rows |
 | 3 | `20261002120000_add_private_dog_image_foundation.sql` | Reservations/private Storage, legacy copy jobs and image rights |
@@ -112,8 +113,8 @@ Exit: user can review a concrete release sheet; backup/rollback and secret chang
 The final ordering is determined by P3 rehearsal. This is a framework, not a claim the current files support an uninterrupted rollout:
 
 1. Confirm target, approval, backups, write-control state and live counts. Recheck no unexpected shared memberships/pending actions appeared since inventory.
-2. Apply the approved security and feature migration sequence only once, with checkpoint verification and required enum transaction boundaries. Stop on the first unexpected mismatch; never blindly rerun the chain.
-3. Coordinate the updated `delete-user` deployment with account-erasure preparation availability and the FK change. Its current source assumes the RPC exists, while the old handler cannot correctly operate after the FK transition. Resolve that interval with a tested transitional handler/new migration or a real maintenance control. Do not deploy either incompatible intermediate state while allowing deletion requests.
+2. Apply the approved early write-control migration before the twelve ownership files and verify the pause; then apply the remaining approved sequence only once, with checkpoint verification and required enum transaction boundaries. Stop on the first unexpected mismatch; never blindly rerun the chain.
+3. Candidate interval order: deploy the new `delete-user` source before the early write-control migration, so it fails closed while its gate/RPC is absent. Apply the guard migration, verify that it blocks Auth deletion and profile cascades, then run the ownership migrations through the erasure RPC and FK change. The old handler cannot correctly operate after that FK transition. This sequence has only a local synthetic test; prove the deployed-source, in-flight request and staging outcomes before production approval.
 4. Deploy/configure `process-dog-storage-jobs` and its service-only invocation. Verify authenticated caller checks in `delete-user` and administrative checks in the worker under the actual gateway configuration.
 5. Keep all production compatibility rows disabled until the remaining gates pass. Read back the rows; defaults alone are insufficient evidence.
 6. Drain legacy photo-copy jobs, verify destination bytes/metadata/client access and preserve source objects. Pause metadata switching if staging showed released-client incompatibility; follow the reviewed transition rather than improvised manual updates.

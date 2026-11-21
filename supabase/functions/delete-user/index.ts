@@ -173,6 +173,15 @@ serve(async (request) => {
       return jsonResponse({ error: 'Authentication required' }, 401);
     }
 
+    // The migration gate must be open before any irreversible Auth deletion.
+    // A missing or unreadable gate also rejects an early Edge deployment.
+    const { data: writesOpen, error: gateError } = await supabase.rpc(
+      'assert_dog_migration_writes_open',
+    );
+    if (gateError || writesOpen !== true) {
+      return jsonResponse({ error: 'Account deletion is temporarily unavailable' }, 409);
+    }
+
     const authorization = request.headers.get('Authorization')!;
     const deletionRequest = await parseAccountDeletionRequest(request);
     const callerSupabase = createClient(supabaseUrl, anonKey, {

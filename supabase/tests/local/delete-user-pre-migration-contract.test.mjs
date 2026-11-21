@@ -44,6 +44,27 @@ test('new delete-user rejects a legacy-schema call before deleting Auth', async 
       password: 'Local-pre-migration-delete-user-2026!',
     });
     assert.equal(login.error, null);
+    // The local Edge gateway can lag the Auth service after db reset. Wait for
+    // this handler's method response before making the one deletion request.
+    let functionReady = false;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      try {
+        const probe = await fetch(`${apiUrl}/functions/v1/delete-user`, {
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${login.data.session.access_token}`,
+          },
+        });
+        if (probe.status === 405) {
+          functionReady = true;
+          break;
+        }
+      } catch {
+        // The local gateway may be restarting immediately after reset.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    assert.ok(functionReady, 'Local delete-user handler did not become ready');
     const response = await fetch(`${apiUrl}/functions/v1/delete-user`, {
       method: 'POST',
       headers: {
