@@ -2,6 +2,8 @@
 
 Prepared 2026-11-20. This is a plan inventory, not authorization to publish an app, push `main`, change production, or enable ownership. The detailed procedures remain in [the rollout plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md), [the next-steps record](MULTI_OWNER_NEXT_STEPS.md), and [the release packet](NATIVE_SECURITY_RELEASE_PACKET.md). Recheck every live value before execution.
 
+**Later 2026-11-21 update:** Ester reports publishing both security versions. Local multi-owner staging debug builds launched on iOS 26.5 Simulator and Android 37.1 emulator. Android synthetic sign-in and shared-dog UI passed with its flag disabled and temporarily enabled; the flag was restored. Read-only staging service calls reconstructed from the published binaries passed list/page/disabled-capability and one signed-image read. Native sign-in/ownership coverage on iOS, published-binary photo writes and installed-version adoption remain open. Native project assets were restored to production configuration after the staging build.
+
 **2026-11-21 update:** Ester reports Apple approval of iOS `1.2.5 (14)` and Google approval of Android `1.0.10 (12)`; manual public release and actual availability remain separate states. Both local signed artifacts match their recorded hashes. A read-only production query confirms the multi-owner compatibility and storage-job tables are absent. A fresh read-only production public-schema fingerprint matches the local sanitized baseline in tables, columns, constraints, indexes, RLS policy expressions and routine bodies. Four outbound webhook triggers were intentionally omitted locally. Auth/Storage service settings, deployed Edge functions, grants and schedules remain outside this comparison.
 
 ## 2026-11-20 focused compatibility checks
@@ -19,7 +21,7 @@ Prepared 2026-11-20. This is a plan inventory, not authorization to publish an a
 
 | Workstream | Prepared | Still needed before execution |
 | --- | --- | --- |
-| Security release in stores | Signed iOS `1.2.5 (14)` and Android `1.0.10 (12)` artifacts, focused iPhone result, Ester's report of both store approvals | Exact Apple/Google console states and public availability; Android Managed publishing `On`/`Changes ready to publish`; explicit public-release decision |
+| Security release in stores | Signed iOS `1.2.5 (14)` and Android `1.0.10 (12)` artifacts, focused iPhone result, Ester's report of publication | Verify public store availability, Android rollout percentage and first store-installed versions separately |
 | Data and photo preservation | Private full-row manifest, 58 locally restored Storage files with SHA-256 checks, retained legacy source paths and local contracts | Fresh release-time capture, independent full database/Auth and Storage backups with service-level restore proof; review every exception |
 | Old and mixed clients | Reconstructed solo-client calls pass locally and on upgraded staging; the new source has a platform/build compatibility gate | Actual installed-binary and remaining service-call matrix; decision about how long old photo edits remain supported; bridge if edits must continue after cutover |
 | Production SQL and functions | Twelve ordered migrations pass on restored production data in local PostgreSQL 15.8; current public-schema fingerprint matches the sanitized baseline except intentionally omitted webhooks | Test write control across the database/Edge gap, worker/Edge behavior, grants and credentials; command/checksum/timing sheet |

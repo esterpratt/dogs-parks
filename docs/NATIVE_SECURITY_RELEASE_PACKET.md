@@ -1,5 +1,9 @@
 # Native security release packet
 
+## 2026-11-21 publication report
+
+Ester reports that she published both approved security versions: iOS `1.2.5 (14)` and Android `1.0.10 (12)`. This is her account action report; independent public-store availability, rollout percentage and first store-installed build have not yet been verified. No new upload, submission or production database change was made in the multi-owner preparation. Earlier review and manual-release instructions below are historical checkpoints, not current action items.
+
 ## 2026-11-21 Apple review report
 
 Ester reports that Apple approved the selected iOS `1.2.5 (14)` App Store version. The exact App Store Connect status and public availability have not been independently read. The version was configured for manual release, so review approval alone is not permission or proof of public publication. Do not press the manual release control without Ester's separate approval. The already-passed focused iPhone notification checks need not be repeated merely because review completed.
