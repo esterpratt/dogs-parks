@@ -81,6 +81,23 @@ test('legacy dog images reconcile once at cutover', async (suite) => {
         .upload(`${ownerId}/dogs/${dog.id}/other/paused.jpg`, bytes);
       assert.match(pausedUploadError?.message ?? '', /legacy_dog_photo_writes_paused/u);
 
+      // At the update boundary, installed legacy clients retain read access
+      // to source files while every direct photo edit is denied consistently.
+      const { data: retainedSource, error: downloadError } = await ownerClient.storage
+        .from('users').download(primaryPath);
+      assertNoError(downloadError, 'read retained legacy photo after write pause');
+      assert.equal(await retainedSource.text(), 'legacy dog photo');
+      const { data: retainedList, error: listError } = await ownerClient.storage
+        .from('users').list(`${ownerId}/dogs/${dog.id}/primary`);
+      assertNoError(listError, 'list retained legacy photo after write pause');
+      assert.ok(retainedList.some((image) => image.name === 'primary-original.jpg'));
+      const { error: pausedMoveError } = await ownerClient.storage.from('users')
+        .move(primaryPath, movedPath);
+      assert.match(pausedMoveError?.message ?? '', /legacy_dog_photo_writes_paused/u);
+      const { error: pausedDeleteError } = await ownerClient.storage.from('users')
+        .remove([otherPath]);
+      assert.match(pausedDeleteError?.message ?? '', /legacy_dog_photo_writes_paused/u);
+
       const { data, error } = await serviceClient.rpc(
         'reconcile_legacy_dog_images_before_cutover',
       );

@@ -1,5 +1,7 @@
 # Supabase production upgrade and ownership release
 
+2026-11-21 photo-editing decision: Ester chose an app-update boundary for old direct `users` Storage writes. Keep them enabled during the supported overlap, retain readable source files, and pause them only during an approved final cutover after new native apps are available. The 2026-11-21 isolated Storage contract passed for read/list access and denied upload/move/delete after the pause. Already-installed old binaries cannot gain a new update prompt, so their actual error and the update route remain a release check. No ongoing late-write synchronization bridge is planned for the post-cutover period.
+
 2026-10-27 scope update: Ester removed administrative support recovery from this feature. Show the existing support contact and case information where users need it; do not create or deploy `support_recover_dog_ownership` or require a support policy as an enablement gate. Historical P1 and recovery-RPC requirements below are superseded. Partial account-cleanup guidance remains in the client. Old-client compatibility, data preservation, credential remediation, rehearsal and explicit production authorization remain required.
 
 Prepared 2026-10-03. Status: planning only; no live upgrade performed. Ester authorized release preparation on 2026-10-27, not production deployment or enablement. The current read-only facts and open decisions are in [release readiness sheet](DOG_OWNERSHIP_RELEASE_READINESS.md).
