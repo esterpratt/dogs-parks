@@ -18,6 +18,8 @@ The 2026-11-20 private capture under ignored `.private/production-readiness/` is
 
 The isolated `npm run test:supabase` suite passed again on 2026-11-21 with the installed CLI and Docker target. It includes legacy solo/photo calls, cutover read/write behavior, ownership authorization, new `delete-user` failure paths and local worker contracts. This does not close the representative-data worker or actual published-binary gaps.
 
+On 2026-11-21, `supabase/staging/verify-legacy-account-deletion.mjs` passed against upgraded staging with a newly created, marked account, one solo dog and one old `users` photo. It sent the published `e91160c` id-only `{ id }` request to the deployed `delete-user`: Auth and the old photo were removed, and one service-authenticated invocation of the deployed worker completed the queued dog cleanup. Read-back found no unfinished job, dog or profile for that disposable account. The test began with zero unfinished staging jobs and legacy photo writes enabled. This proves the staging service path for one solo account, not the UI of an installed old binary, a shared-account deletion on staging, failed worker retry or representative production-data copy.
+
 ## Migration and Edge source lock
 
 These are current SHA-256 values, not approval to run. Recompute after any edit; all twelve files must be in the same reviewed release commit. Migrations 5 and 7 extend enums, so retain the tested transaction boundaries.
@@ -61,7 +63,7 @@ Stop at any missing record/file, hash mismatch, owner/primary inconsistency, bro
 ## Missing evidence before this sheet can be approved
 
 1. Full database/Auth/settings and independent Storage **service restore** with measured commands/times and private locations; fresh per-record manifest and a handling decision for the five untracked old photo objects.
-2. Real `process-dog-storage-jobs` invocation and failed-copy/retry rehearsal on representative data; configured production invoker/schedule and credentials handled through secret storage.
-3. Released iOS/Android binary photo writes, account deletion and remaining old-client matrix against upgraded staging; the published `e91160c` table-presence switch must be tested, not assumed safe.
+2. Real `process-dog-storage-jobs` copy invocation and failed-copy/retry rehearsal on representative data; configured production invoker/schedule and credentials handled through secret storage. The staging synthetic deletion job passed, but did not exercise legacy image copy.
+3. Released iOS/Android installed-binary photo writes, account deletion UI and remaining old-client matrix against upgraded staging; the published `e91160c` table-presence switch must be tested, not assumed safe. Its id-only account-deletion **service request** passed on one disposable staging account.
 4. A proven maintenance/write-control mechanism across SQL and Edge changes, including account deletion, plus webhook credential consumer inventory/rotation plan and exact grants/RLS review.
 5. Final source SHA, real store-installed build IDs, operator/window, migration command rehearsal, verified backup command and live preflight counts. This draft is not the final approval request.
