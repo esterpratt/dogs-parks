@@ -86,6 +86,13 @@ SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
 SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
   node --test supabase/tests/local/current-baseline.test.mjs
 
+# The new Edge handler can be deployed before the schema only if it rejects
+# deletion safely while its account-erasure RPC is still absent.
+SUPABASE_LOCAL_URL="${local_api_url}" \
+SUPABASE_LOCAL_ANON_KEY="${local_anon_key}" \
+SUPABASE_LOCAL_SERVICE_ROLE_KEY="${local_service_role_key}" \
+  node --test supabase/tests/local/delete-user-pre-migration-contract.test.mjs
+
 # The security contract runs separately so the baseline remains permanent evidence
 # of the behavior that the first additive ownership migration must replace.
 docker exec -i "${LOCAL_DB_CONTAINER}" psql -U postgres -d postgres -q -1 -v ON_ERROR_STOP=1 \
