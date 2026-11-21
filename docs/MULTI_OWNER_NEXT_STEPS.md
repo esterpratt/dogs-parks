@@ -1,5 +1,9 @@
 # Multi-owner release: next steps
 
+## 2026-11-21 store and schema update
+
+Ester reports that Apple approved iOS `1.2.5 (14)` and Google approved Android `1.0.10 (12)`. Both signed local artifacts still match their recorded SHA-256 hashes. Manual release remains the configured Apple choice; Android's Managed publishing state and either platform's public availability have not been independently verified. A fresh read-only query confirms that production still lacks the multi-owner compatibility and storage-job tables. The four security-release webhook triggers were deliberately absent from the isolated restore database. A fresh read-only production catalog comparison found exact matches for all 23 public tables, 165 columns, 64 constraints, 55 indexes, 65 policies and policy expressions, and 44 routines and routine bodies when `search_path` was normalized. The four omitted outbound triggers are the only public-schema fingerprint difference. This does not compare Auth/Storage service configuration, grants, function deployment versions or external schedules.
+
 ## 2026-11-20 isolated production-copy restore rehearsal
 
 A private snapshot of 1,682 rows from 23 public tables, 24 Auth identity/link summaries, and 58 Storage objects was loaded into a networkless local PostgreSQL 15.8 container using the reviewed sanitized staging schema. Counts and saved column values matched for every public table, Auth link (except the unsupported `deleted_at` field), and Storage metadata row. Five ownership/image/profile relations had no broken links. The 58 Storage files were independently copied to a separate private restore directory; all 17,630,911 bytes passed SHA-256 comparison. The local SQL and object files remain under ignored `.private/production-readiness/`. This did not touch production or staging.

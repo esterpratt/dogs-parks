@@ -1,5 +1,11 @@
 # Native security release packet
 
+## 2026-11-21 Apple review report
+
+Ester reports that Apple approved the selected iOS `1.2.5 (14)` App Store version. The exact App Store Connect status and public availability have not been independently read. The version was configured for manual release, so review approval alone is not permission or proof of public publication. Do not press the manual release control without Ester's separate approval. The already-passed focused iPhone notification checks need not be repeated merely because review completed.
+
+Ester also reports Google approved Android `1.0.10 (12)`. The exact Play Console state, Managed publishing setting, rollout percentage and public availability have not been independently read. The exact signed IPA and AAB still match their recorded SHA-256 hashes on 2026-11-21. A read-only production query confirms that `public.app_feature_compatibility` and `private.storage_jobs` do not yet exist, so this security release does not depend on the pending multi-owner migrations. Before manually publishing, verify the selected Apple build is `14` and the Android Production release uses versionCode `12`, then confirm Apple's `Pending Developer Release` and Google's `Changes ready to publish` with Managed publishing `On`. Publishing these security binaries does not enable shared ownership.
+
 ## 2026-11-20 App Store version correction
 
 Ester found that the App Store **iOS `1.2.4 (12)`** version was **Pending Developer Release** after a completed, approved review, although it had never been publicly released. She authorized canceling that approved release and used **Cancel This Release** on its Distribution version page. She reports the status is now **Developer Rejected**. This canceled the prior approval; no public iOS release occurred. TestFlight `1.2.5 (14)` remains the tested replacement and must not be expired.
