@@ -1,0 +1,2 @@
+# Gradle's Windows wrapper uses CRLF; treat carriage returns as line endings.
+android/gradlew.bat whitespace=cr-at-eol

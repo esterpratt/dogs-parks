@@ -9,6 +9,10 @@ const config: CapacitorConfig = {
       ? { url: 'http://10.100.102.60:5173', cleartext: true }
       : undefined,
   plugins: {
+    // The app layout reads Capacitor's safe-area CSS variables on Android.
+    SystemBars: {
+      insetsHandling: 'css',
+    },
     Keyboard: {
       resize: 'body',
       disableScroll: false,
