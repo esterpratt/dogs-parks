@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { Dog } from '../../types/dog';
+import { DogImage } from '../../types/dog-image';
 import {
   deleteDogImage,
-  DOG_IMAGE_QUERY_REFRESH_MS,
-  fetchAllDogImages,
   uploadDogImage,
   setDogPrimaryImage,
 } from '../../services/dogs';
@@ -22,28 +21,26 @@ import { useUploadImage } from '../../hooks/api/useUploadImage';
 interface DogGalleryContainerProps {
   dog: Dog;
   isSignedInUser: boolean;
+  dogImages: DogImage[];
+  isLoading: boolean;
 }
 
-const DogGalleryContainer: React.FC<DogGalleryContainerProps> = ({
-  dog,
-  isSignedInUser,
-}) => {
+const DogGalleryContainer = (props: DogGalleryContainerProps) => {
+  const { dog, isSignedInUser, dogImages, isLoading } = props;
   const [isAddImageModalOpen, setIsAddImageModalOpen] = useState(false);
   const { t } = useTranslation();
 
-  const { data: dogImages, isLoading } = useQuery({
-    queryKey: ['dogImages', dog.id],
-    queryFn: async () => fetchAllDogImages(dog.id),
-    refetchInterval: DOG_IMAGE_QUERY_REFRESH_MS,
-    staleTime: DOG_IMAGE_QUERY_REFRESH_MS,
-  });
+  // The main photo counts toward the six-photo limit but belongs in the header.
+  const galleryImages = dogImages.filter((image) => !image.isPrimary);
+  const canAddImage = isSignedInUser && dogImages.length < MAX_DOG_IMAGES;
 
   const { mutate, isPending } = useUploadImage({
     mutationFn: (img: string | File) => uploadDogImage(img, dog.id),
     onSuccess: async () => {
-      queryClient.invalidateQueries({
-        queryKey: ['dogImages', dog.id],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dogImage', dog.id] }),
+        queryClient.invalidateQueries({ queryKey: ['dogImages', dog.id] }),
+      ]);
     },
   });
 
@@ -60,12 +57,10 @@ const DogGalleryContainer: React.FC<DogGalleryContainerProps> = ({
   const { mutate: setPrimaryImage } = useMutation({
     mutationFn: (imageId: string) => setDogPrimaryImage(imageId),
     onSuccess: async () => {
-      queryClient.invalidateQueries({
-        queryKey: ['dogImage', dog.id],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ['dogImages', dog.id],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dogImage', dog.id] }),
+        queryClient.invalidateQueries({ queryKey: ['dogImages', dog.id] }),
+      ]);
     },
   });
 
@@ -84,7 +79,7 @@ const DogGalleryContainer: React.FC<DogGalleryContainerProps> = ({
     openCameraModal();
   };
 
-  if ((!isSignedInUser && !dogImages?.length) || isLoading) {
+  if ((!isSignedInUser && !galleryImages.length) || isLoading) {
     return null;
   }
 
@@ -94,7 +89,7 @@ const DogGalleryContainer: React.FC<DogGalleryContainerProps> = ({
         contentClassName={styles.contentContainer}
         title={t('components.gallery.title')}
         actions={
-          isSignedInUser && (dogImages ?? []).length < MAX_DOG_IMAGES ? (
+          canAddImage ? (
             <Button
               aria-label={t('components.carousel.addPhoto')}
               variant="simple"
@@ -109,7 +104,8 @@ const DogGalleryContainer: React.FC<DogGalleryContainerProps> = ({
         contentCmp={
           <DogGallery
             isLoading={isPending}
-            images={dogImages ?? []}
+            images={galleryImages}
+            canAddImage={canAddImage}
             isSignedInUser={isSignedInUser}
             openCameraModal={openCameraModal}
             removeImage={isSignedInUser ? removeImage : null}

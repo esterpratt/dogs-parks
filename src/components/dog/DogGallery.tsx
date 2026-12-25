@@ -1,10 +1,10 @@
 import { DogImage } from '../../types/dog-image';
-import { MAX_DOG_IMAGES } from '../../utils/consts';
 import { Carousel } from '../Carousel';
 import styles from './DogGallery.module.scss';
 
 interface DogGalleryProps {
   images: DogImage[];
+  canAddImage: boolean;
   openCameraModal: () => void;
   isSignedInUser: boolean;
   removeImage?: ((imageId: string) => void) | null;
@@ -12,17 +12,19 @@ interface DogGalleryProps {
   isLoading?: boolean;
 }
 
-const DogGallery: React.FC<DogGalleryProps> = ({
-  isSignedInUser,
-  images,
-  openCameraModal,
-  removeImage,
-  setPrimaryImage,
-  isLoading,
-}) => {
+const DogGallery = (props: DogGalleryProps) => {
+  const {
+    isSignedInUser,
+    images,
+    canAddImage,
+    openCameraModal,
+    removeImage,
+    setPrimaryImage,
+    isLoading,
+  } = props;
   const imageIdByUrl = new Map(images.map(({ id, url }) => [url, id]));
   const deletableUrls = new Set(
-    images.filter(({ canDelete }) => canDelete).map(({ url }) => url)
+    images.filter(({ canDelete }) => canDelete).map(({ url }) => url),
   );
 
   const removeImageByUrl = (imageUrl: string) => {
@@ -48,11 +50,7 @@ const DogGallery: React.FC<DogGalleryProps> = ({
           removeImage={isSignedInUser ? removeImageByUrl : null}
           canRemoveImage={(imageUrl) => deletableUrls.has(imageUrl)}
           setPrimaryImage={isSignedInUser ? setPrimaryImageByUrl : null}
-          addImage={
-            isSignedInUser && images.length < MAX_DOG_IMAGES
-              ? openCameraModal
-              : null
-          }
+          addImage={isSignedInUser && canAddImage ? openCameraModal : null}
         />
       )}
     </div>

@@ -178,7 +178,7 @@ test.describe('staging account erasure', () => {
     expect(photoResponse.ok()).toBe(true);
     const photoId = photoResponse.request().postDataJSON().p_image_id;
     await expect(
-      page.locator(`.slider-container img[src*="${photoId}"]`),
+      page.locator(`[data-test="dog-primary-image"] img[src*="${photoId}"], .slider-container img[src*="${photoId}"]`),
     ).toBeVisible();
     await page.goto(
       `/profile/${run.accounts.primary.id}/settings/delete-account`,

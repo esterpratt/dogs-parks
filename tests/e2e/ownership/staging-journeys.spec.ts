@@ -96,7 +96,7 @@ async function uploadPhoto(page: Page) {
   const response = await finalized;
   expect(response.ok()).toBe(true);
   const imageId = resultString(response.request().postDataJSON(), 'p_image_id');
-  const image = page.locator(`.slider-container img[src*="${imageId}"]`);
+  const image = page.locator(`[data-test="dog-primary-image"] img[src*="${imageId}"], .slider-container img[src*="${imageId}"]`);
   await expect(image).toBeVisible();
   await expect
     .poll(() =>
@@ -340,9 +340,12 @@ test.describe('staging ownership browser journeys', () => {
 
       await primary.goto(`/dogs/${dogId}`);
       const originalImageId = await uploadPhoto(primary);
+      await expect(primary.locator(`.slider-container img[src*="${originalImageId}"]`)).toHaveCount(0);
       await friend.goto(`/dogs/${dogId}`);
+      await expect(friend.locator(`[data-test="dog-primary-image"] img[src*="${originalImageId}"]`)).toBeVisible();
+      await expect(friend.locator(`.slider-container img[src*="${originalImageId}"]`)).toHaveCount(0);
       await friend
-        .locator(`.slider-container img[src*="${originalImageId}"]`)
+        .locator(`[data-test="dog-primary-image"] img[src*="${originalImageId}"]`)
         .click();
       await expect(
         friend
@@ -367,8 +370,11 @@ test.describe('staging ownership browser journeys', () => {
         .eq('id', dogId)
         .single();
       expect(selectedPhoto.data?.primary_image_id).toBe(ownImageId);
+      // Promotion moves the selected photo to the header and the old main photo to the gallery.
+      await expect(friend.locator(`.slider-container img[src*="${ownImageId}"]`)).toHaveCount(0);
+      await expect(friend.locator(`.slider-container img[src*="${originalImageId}"]`)).toBeVisible();
       await friend
-        .locator(`.slider-container img[src*="${ownImageId}"]`)
+        .locator(`[data-test="dog-primary-image"] img[src*="${ownImageId}"]`)
         .click();
       await friend
         .getByRole('dialog')
@@ -391,6 +397,8 @@ test.describe('staging ownership browser journeys', () => {
         .eq('id', dogId)
         .single();
       expect(fallbackPhoto.data?.primary_image_id).toBe(originalImageId);
+      await expect(friend.locator(`[data-test="dog-primary-image"] img[src*="${originalImageId}"]`)).toBeVisible();
+      await expect(friend.locator(`.slider-container img[src*="${originalImageId}"]`)).toHaveCount(0);
 
       await coowner.goto(`/dogs/${dogId}`);
       await coowner

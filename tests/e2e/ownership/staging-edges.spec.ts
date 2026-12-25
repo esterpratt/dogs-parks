@@ -195,8 +195,10 @@ test.describe('staging notification and photo edges', () => {
     expect(persistedInvite.data?.status).toBe('EXPIRED');
 
     await coowner.goto(`/dogs/${fixture.dogId}`);
+    await expect(coowner.locator(`[data-test="dog-primary-image"] img[src*="${fixture.imageId}"]`)).toBeVisible();
+    await expect(coowner.locator(`.slider-container img[src*="${fixture.imageId}"]`)).toHaveCount(0);
     await coowner
-      .locator(`.slider-container img[src*="${fixture.imageId}"]`)
+      .locator(`[data-test="dog-primary-image"] img[src*="${fixture.imageId}"]`)
       .click();
     await expect(
       coowner
@@ -207,7 +209,7 @@ test.describe('staging notification and photo edges', () => {
       coowner
         .getByRole('dialog')
         .getByRole('button', { name: 'Set as primary', exact: true }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     const forbidden = await coownerClient.rpc('api_delete_dog_image', {
       p_image_id: fixture.imageId,
     });
@@ -234,35 +236,10 @@ test.describe('staging notification and photo edges', () => {
       .is('deleted_at', null);
     expect(activeImages.error).toBeNull();
     expect(activeImages.data).toHaveLength(6);
-    // Scroll the actual carousel to the oldest unknown-uploader image.
-    for (let slideIndex = 0; slideIndex < 5; slideIndex += 1) {
-      const image = primary.locator(
-        `.slick-active img[src*="${fixture.imageId}"]`,
-      );
-      if (await image.count()) {
-        await image.click();
-        break;
-      }
-      // react-slick ignores another arrow click until its transition finishes.
-      await expect
-        .poll(() =>
-          primary.locator('.slick-track').evaluate((track) => {
-            const target = new DOMMatrix(
-              (track as HTMLElement).style.transform,
-            );
-            const current = new DOMMatrix(getComputedStyle(track).transform);
-            return Math.abs(target.m41 - current.m41);
-          }),
-        )
-        .toBeLessThan(1);
-      const activeSlides = primary.locator('.slick-active');
-      const firstIndex = await activeSlides.first().getAttribute('data-index');
-      await primary.getByRole('button', { name: /Next/ }).click();
-      await expect(activeSlides.first()).not.toHaveAttribute(
-        'data-index',
-        firstIndex!,
-      );
-    }
+    // Six active photos means five gallery photos plus the main photo.
+    await expect(primary.locator('.slider-container .slick-slide:not(.slick-cloned) img')).toHaveCount(5);
+    await expect(primary.locator(`.slider-container img[src*="${fixture.imageId}"]`)).toHaveCount(0);
+    await primary.locator(`[data-test="dog-primary-image"] img[src*="${fixture.imageId}"]`).click();
     await primary
       .getByRole('dialog')
       .getByRole('button', { name: 'Delete', exact: true })
@@ -289,6 +266,8 @@ test.describe('staging notification and photo edges', () => {
       .single();
     expect(fallback.error).toBeNull();
     expect(fallback.data?.primary_image_id).toBe(newestPhotoId);
+    await expect(primary.locator(`[data-test="dog-primary-image"] img[src*="${newestPhotoId}"]`)).toBeVisible();
+    await expect(primary.locator(`.slider-container img[src*="${newestPhotoId}"]`)).toHaveCount(0);
     await coowner.reload();
     await uploadPhoto(coowner);
     await expect(

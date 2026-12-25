@@ -3,12 +3,12 @@ import 'slick-carousel/slick/slick-theme.css';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Slider from 'react-slick';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import classnames from 'classnames';
 import { usePreventVerticalScrollOnHorizontalSwipe } from '../hooks/usePreventVerticalScrollOnHorizontalSwipe';
 import { Button } from './Button';
 import { EnlargeImageModal } from './EnlargeImageModal';
-import { TopModal } from './modals/TopModal';
+import { DeletePhotoConfirmation } from './DeletePhotoConfirmation';
 import { Image } from './Image';
 import { Loader } from './Loader';
 import styles from './Carousel.module.scss';
@@ -111,34 +111,11 @@ const Carousel: React.FC<CarouselProps> = ({
         </Slider>
         {showLoader && <Loader inside className={styles.loader} />}
       </div>
-      <TopModal
+      <DeletePhotoConfirmation
         open={isApproveDeleteModalOpen}
         onClose={() => setIsApproveDeleteModalOpen(false)}
-        className={styles.approveModal}
-      >
-        <div className={styles.approveContent}>
-          <span>{t('components.carousel.confirmTitle')}</span>
-          <span>{t('components.carousel.confirmBody')}</span>
-        </div>
-        <div className={styles.buttonsContainer}>
-          <Button
-            variant="primary"
-            onClick={onDeleteImage}
-            className={styles.button}
-          >
-            <Trash2 size={16} />
-            <span>{t('common.actions.delete')}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setIsApproveDeleteModalOpen(false)}
-            className={styles.button}
-          >
-            <X size={16} />
-            <span>{t('common.actions.cancel')}</span>
-          </Button>
-        </div>
-      </TopModal>
+        onDelete={onDeleteImage}
+      />
       <EnlargeImageModal
         isOpen={isEnlargedImageModalOpen}
         onClose={() => setIsEnlargeImageModalOpen(false)}

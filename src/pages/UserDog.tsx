@@ -7,13 +7,14 @@ import {
   useParams,
 } from 'react-router-dom';
 import { Cake, Mars, MoveLeft, Pencil, Tag, Venus } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import classnames from 'classnames';
 import { GENDER } from '../types/dog';
 import {
   DOG_IMAGE_QUERY_REFRESH_MS,
-  fetchDogPrimaryImage,
+  fetchAllDogImages,
+  deleteDogImage,
   fetchDogPage,
 } from '../services/dogs';
 import { getLocalizedDogAgeText } from '../utils/dogAge';
@@ -25,6 +26,8 @@ import { DogGalleryContainer } from '../components/dog/DogGalleryContainer';
 import { Loader } from '../components/Loader';
 import { UnavailableNotificationTarget } from '../components/notifications/UnavailableNotificationTarget';
 import { EnlargeImageModal } from '../components/EnlargeImageModal';
+import { DeletePhotoConfirmation } from '../components/DeletePhotoConfirmation';
+import { queryClient } from '../services/react-query';
 import { Button } from '../components/Button';
 import { DogPreferences } from '../components/dog/DogPreferences';
 import { TabsList } from '../components/tabs/TabsList';
@@ -47,6 +50,7 @@ const UserDog = () => {
   const [imageToEnlarge, setImageToEnlarge] = useState<string>('');
   const [isEnlargedImageModalOpen, setIsEnlargeImageModalOpen] =
     useState(false);
+  const [imageIdToDelete, setImageIdToDelete] = useState<string | null>(null);
   const { t } = useTranslation();
 
   const { data: dogPage, isLoading: isLoadingDog } = useQuery({
@@ -58,11 +62,25 @@ const UserDog = () => {
   const dog = dogPage?.dog;
   const userName = dogPage?.profile_user.name ?? '';
 
-  const { data: primaryImage } = useQuery({
-    queryKey: ['dogImage', dogId],
-    queryFn: async () => fetchDogPrimaryImage(dogId!),
+  // Derive the header and gallery from the same records so a primary change
+  // cannot temporarily show the same photo in both places.
+  const { data: dogImages, isLoading: isLoadingImages } = useQuery({
+    queryKey: ['dogImages', dogId],
+    queryFn: async () => fetchAllDogImages(dogId!),
     refetchInterval: DOG_IMAGE_QUERY_REFRESH_MS,
     staleTime: DOG_IMAGE_QUERY_REFRESH_MS,
+    enabled: !!dogId,
+  });
+  const primaryImage = dogImages?.find((image) => image.isPrimary);
+
+  const { mutate: removePrimaryImage } = useMutation({
+    mutationFn: deleteDogImage,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dogImage', dogId] }),
+        queryClient.invalidateQueries({ queryKey: ['dogImages', dogId] }),
+      ]);
+    },
   });
 
   const { showLoader } = useDelayedLoading({
@@ -138,7 +156,8 @@ const UserDog = () => {
           }
           imgCmp={
             <HeaderImage
-              imgSrc={primaryImage}
+              imgSrc={primaryImage?.url}
+              testId="dog-primary-image"
               onClickImg={onClickImage}
               NoImgIcon={DogIcon}
               onClickEditPhoto={null}
@@ -246,7 +265,12 @@ const UserDog = () => {
                 userName={userName}
                 onEditDog={() => onEditDog(true)}
               />
-              <DogGalleryContainer dog={dog} isSignedInUser={isSignedInUser} />
+              <DogGalleryContainer
+                dog={dog}
+                isSignedInUser={isSignedInUser}
+                dogImages={dogImages ?? []}
+                isLoading={isLoadingImages}
+              />
               {/* Infrequent ownership requests sit after the everyday dog content. */}
               {ownershipCapabilities?.enabled &&
               !isSignedInUser &&
@@ -270,6 +294,24 @@ const UserDog = () => {
         onClose={() => setIsEnlargeImageModalOpen(false)}
         imgSrc={imageToEnlarge}
         setImgSrc={setImageToEnlarge}
+        onClickDeleteImage={
+          isSignedInUser &&
+          primaryImage?.canDelete &&
+          primaryImage.url === imageToEnlarge
+            ? () => setImageIdToDelete(primaryImage.id)
+            : null
+        }
+      />
+      <DeletePhotoConfirmation
+        open={imageIdToDelete !== null}
+        onClose={() => setImageIdToDelete(null)}
+        onDelete={() => {
+          if (imageIdToDelete) {
+            removePrimaryImage(imageIdToDelete);
+          }
+          setImageIdToDelete(null);
+          setIsEnlargeImageModalOpen(false);
+        }}
       />
       <EditDogModal
         dog={dog}

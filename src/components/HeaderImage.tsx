@@ -15,6 +15,7 @@ interface HeaderImageProps {
   style?: CSSProperties;
   size?: number;
   isLoading?: boolean;
+  testId?: string;
 }
 
 const HeaderImage = (props: HeaderImageProps) => {
@@ -28,11 +29,13 @@ const HeaderImage = (props: HeaderImageProps) => {
     style,
     editButtonClassName,
     isLoading,
+    testId,
   } = props;
 
   return (
     <div
       className={classnames(styles.imgContainer, className)}
+      data-test={testId}
       style={{ '--img-size': `${size}px`, ...style }}
     >
       {imgSrc ? (
