@@ -5,7 +5,9 @@ import { queryStaging, savePrivate } from "./runtime.mjs";
 // Apply the feature files separately so enum additions commit before dependent
 // SQL. History is recorded atomically with each successful migration.
 const migrations = readdirSync("supabase/migrations")
-  .filter((filename) => filename.slice(0, 14) >= "20260927193000")
+  // Include the maintenance gate even though it predates the already applied
+  // ownership migrations. The verified staging ledger prevents replay.
+  .filter((filename) => filename.slice(0, 14) >= "20260927180000")
   .concat(readdirSync("supabase/staging/migrations"))
   .sort();
 // Staging-only platform configuration stays outside the production ledger.

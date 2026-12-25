@@ -12,6 +12,47 @@ const authOptions = { autoRefreshToken: false, persistSession: false };
 const admin = createClient(apiUrl, serviceRoleKey, { auth: authOptions });
 const owner = createClient(apiUrl, anonKey, { auth: authOptions });
 
+test('migration gate also blocks deletion of an account without dogs', async () => {
+  const email = 'dogless-migration-gate@example.test';
+  const password = 'Local-dogless-migration-gate-2026!';
+  const account = await admin.auth.admin.createUser({
+    email, password, email_confirm: true,
+  });
+  assert.equal(account.error, null);
+  const accountId = account.data.user.id;
+
+  try {
+    assert.equal((await admin.from('users').insert({
+      id: accountId, name: 'Dogless migration gate fixture', private: false,
+    })).error, null);
+    const client = createClient(apiUrl, anonKey, { auth: authOptions });
+    const login = await client.auth.signInWithPassword({ email, password });
+    assert.equal(login.error, null);
+    const blocked = await fetch(`${apiUrl}/functions/v1/delete-user`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${login.data.session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: accountId }),
+    });
+    assert.equal(blocked.status, 409);
+    // Even a direct Auth deletion must preserve the dogless account during the pause.
+    assert.ok((await admin.auth.admin.deleteUser(accountId)).error);
+    assert.equal((await admin.auth.admin.getUserById(accountId)).error, null);
+    assert.equal((await client.from('users').select('id').eq('id', accountId).single()).error, null);
+  } finally {
+    assert.equal((await admin.rpc('set_dog_migration_writes_paused', { p_paused: false })).error, null);
+    try {
+      assert.equal((await admin.auth.admin.deleteUser(accountId)).error, null);
+    } finally {
+      // Restore the initial pause for the subsequent baseline contract.
+      assert.equal((await admin.rpc('set_dog_migration_writes_paused', { p_paused: true })).error, null);
+    }
+  }
+});
+
 test('migration gate stops old dog and photo writes while preserving reads', async () => {
   let accountId;
   let dogId;

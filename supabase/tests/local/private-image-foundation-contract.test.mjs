@@ -289,6 +289,59 @@ test('private dog image foundation contract', async (suite) => {
       assert.ok(anonymousSignedUrlError);
     });
 
+    await suite.test('pauses private photo writes after the ownership upgrade', async () => {
+      const pendingUpload = await reserveImage(owner.client, dogId);
+      const pendingFinalize = await reserveImage(owner.client, dogId);
+      const bytes = new TextEncoder().encode('migration gate private photo');
+      const { error: uploadError } = await owner.client.storage
+        .from('dogs')
+        .upload(pendingFinalize.storage_path, bytes, { contentType: 'image/webp' });
+      assertNoError(uploadError, 'upload object before the pause');
+      fixture.dogObjectPaths.push(pendingFinalize.storage_path);
+      const { data: mainPhoto, error: mainError } = await serviceClient
+        .from('dog_images').select('id,storage_path').eq('dog_id', dogId)
+        .eq('upload_state', 'ACTIVE').is('deleted_at', null).single();
+      assertNoError(mainError, 'read active main photo');
+
+      try {
+        assertNoError((await serviceClient.rpc('set_dog_migration_writes_paused', {
+          p_paused: true,
+        })).error, 'pause writes');
+
+        // RPCs with SECURITY DEFINER and valid Storage reservations must still
+        // respect the maintenance pause. Existing reads remain available.
+        const pausedOperations = [
+          await owner.client.rpc('api_reserve_dog_image', {
+            p_dog_id: dogId, p_extension: 'webp',
+          }),
+          await owner.client.storage.from('dogs').upload(
+            pendingUpload.storage_path, bytes, { contentType: 'image/webp' },
+          ),
+          await owner.client.rpc('api_finalize_dog_image', { p_image_id: pendingFinalize.id }),
+          await owner.client.rpc('api_set_primary_dog_image', { p_image_id: mainPhoto.id }),
+          await owner.client.rpc('api_delete_dog_image', { p_image_id: mainPhoto.id }),
+        ];
+        for (const operation of pausedOperations) {
+          assert.match(operation.error?.message ?? '', /dog_migration_writes_paused/u);
+        }
+        const { data: currentPhoto, error: readError } = await owner.client
+          .from('dog_images').select('id,deleted_at').eq('id', mainPhoto.id).single();
+        assertNoError(readError, 'read main photo while paused');
+        assert.equal(currentPhoto.deleted_at, null);
+        const { error: downloadError } = await owner.client.storage
+          .from('dogs').download(mainPhoto.storage_path);
+        assertNoError(downloadError, 'download main photo while paused');
+      } finally {
+        assertNoError((await serviceClient.rpc('set_dog_migration_writes_paused', {
+          p_paused: false,
+        })).error, 'reopen writes');
+        assertNoError((await serviceClient.storage.from('dogs')
+          .remove([pendingFinalize.storage_path])).error, 'remove test object');
+        assertNoError((await serviceClient.from('dog_images').delete()
+          .in('id', [pendingUpload.id, pendingFinalize.id])).error, 'remove test reservations');
+      }
+    });
+
     await suite.test('counts live reservations toward the six-image capacity', async () => {
       const { data: existingImages } = await serviceClient
         .from('dog_images')
