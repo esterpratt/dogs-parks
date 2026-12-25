@@ -13,7 +13,7 @@ import {
 // direct users-bucket writes. A disposable dog prevents baseline mutations.
 assertStaging();
 const flags = queryStaging(`BEGIN READ ONLY;
-  SELECT platform, enabled FROM public.app_feature_compatibility
+  SELECT platform, enabled, minimum_build FROM public.app_feature_compatibility
   WHERE platform IN ('IOS', 'ANDROID') ORDER BY platform;
   COMMIT;`);
 assert.equal(flags.length, 2);
@@ -39,6 +39,14 @@ assert.equal(login.user.app_metadata.staging_fixture, 'synthetic');
 let dogId;
 let privatePath;
 const legacyPaths = [];
+const additionalPrivatePaths = [];
+let cutoverRehearsed = false;
+const testCutover = process.argv.includes('--after-cutoff');
+const setLegacyWrites = async (enabled) => {
+  assert.equal(requireSuccess(await admin.rpc('set_legacy_dog_photo_writes_enabled', {
+    p_enabled: enabled,
+  }), 'Change staging legacy photo gate'), enabled);
+};
 try {
   const dog = requireSuccess(await owner.from('dogs').insert({
     owner: account.id,
@@ -96,13 +104,75 @@ try {
       'Retained old photo read');
     assert.ok((await legacyFile.arrayBuffer()).byteLength > 0);
   }
+
+  if (testCutover) {
+    // Rehearse the advanced update boundary without running the global
+    // reconciliation against staging's retained personal baseline.
+    await setLegacyWrites(false);
+    const deniedPath = `${account.id}/dogs/${dogId}/other/denied-after-cutoff.jpg`;
+    legacyPaths.push(deniedPath);
+    assert.match((await owner.storage.from('users').upload(
+      deniedPath, new TextEncoder().encode('denied legacy edit'),
+      { contentType: 'image/jpeg' },
+    )).error?.message ?? '', /legacy_dog_photo_writes_paused/u);
+    assert.match((await owner.storage.from('users').remove([firstOldPath]))
+      .error?.message ?? '', /legacy_dog_photo_writes_paused/u);
+    requireSuccess(await owner.storage.from('users').download(firstOldPath),
+      'Existing legacy photo remains readable');
+
+    for (const [platform, oldBuild, newBuild] of [['IOS', 14, 15], ['ANDROID', 12, 13]]) {
+      requireSuccess(await admin.from('app_feature_compatibility')
+        .update({ enabled: true, minimum_build: newBuild })
+        .eq('feature', 'SHARED_DOG_OWNERSHIP').eq('platform', platform),
+      'Enable candidate build for the review rehearsal');
+      for (const [build, expected] of [[oldBuild, false], [newBuild, true]]) {
+        const capabilities = requireSuccess(await owner.rpc('api_get_dog_ownership_capabilities', {
+          p_client_platform: platform, p_client_build: build, p_dog_id: dogId,
+        }), 'Read native capability at the update boundary');
+        assert.equal(capabilities.enabled, expected);
+      }
+
+      // Published security builds use this same private-photo RPC sequence
+      // even below the feature minimum. New builds use it once enabled.
+      const next = requireSuccess(await owner.rpc('api_reserve_dog_image', {
+        p_dog_id: dogId, p_extension: 'jpg',
+      }), 'Reserve after cutoff')[0];
+      additionalPrivatePaths.push(next.storage_path);
+      requireSuccess(await owner.storage.from('dogs').upload(
+        next.storage_path, new TextEncoder().encode(`published ${platform} photo`),
+        { contentType: 'image/jpeg' },
+      ), 'Upload after cutoff');
+      requireSuccess(await owner.rpc('api_finalize_dog_image', {
+        p_image_id: next.id,
+      }), 'Finalize after cutoff');
+      requireSuccess(await owner.rpc('api_set_primary_dog_image', {
+        p_image_id: next.id,
+      }), 'Select main after cutoff');
+      requireSuccess(await owner.rpc('api_delete_dog_image', {
+        p_image_id: next.id,
+      }), 'Delete main after cutoff');
+      const fallback = requireSuccess(await owner.from('dogs')
+        .select('primary_image_id').eq('id', dogId).single(), 'Read fallback main photo');
+      assert.equal(fallback.primary_image_id, reserved.id);
+    }
+    cutoverRehearsed = true;
+  }
 } finally {
+  if (testCutover) {
+    await setLegacyWrites(true);
+    for (const flag of flags) {
+      requireSuccess(await admin.from('app_feature_compatibility')
+        .update({ enabled: flag.enabled, minimum_build: flag.minimum_build })
+        .eq('feature', 'SHARED_DOG_OWNERSHIP').eq('platform', flag.platform),
+      'Restore original staging native flag');
+    }
+  }
   if (legacyPaths.length > 0) {
     requireSuccess(await admin.storage.from('users').remove(legacyPaths),
       'Disposable legacy photo cleanup');
   }
   if (privatePath) {
-    requireSuccess(await admin.storage.from('dogs').remove([privatePath]),
+    requireSuccess(await admin.storage.from('dogs').remove([privatePath, ...additionalPrivatePaths]),
       'Disposable private photo cleanup');
   }
   if (dogId) {
@@ -122,8 +192,9 @@ assert.ok((await admin.storage.from('dogs').download(privatePath)).error);
 console.log(JSON.stringify({
   staging: true,
   publishedTablePresenceUsesPrivatePhotoApi: true,
-  olderDirectPhotosReadable: legacyPaths.length,
+  olderDirectPhotosReadable: 2,
   olderDirectPhotosInNewMetadata: 0,
   privatePhotoInNewMetadata: 1,
+  cutoverRehearsed,
   disposableDataRemoved: true,
 }));

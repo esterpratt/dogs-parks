@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { querySource } from '../staging/runtime.mjs';
 
-const containerName = 'klavhub-schema-fingerprint';
+const containerName = process.argv[2] ?? 'klavhub-schema-fingerprint';
+assert.match(containerName, /^klavhub-[a-z0-9-]+$/u);
 const docker = (argumentsList) => execFileSync('docker', argumentsList,
   { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }).trim();
 assert.equal(docker(['inspect', '--format', '{{.HostConfig.NetworkMode}}', containerName]), 'none');
@@ -59,7 +60,8 @@ SELECT jsonb_build_object(
     WHERE n.nspname='public')
 ) AS fingerprint;`;
 const source = querySource(schemaQuery)[0].fingerprint;
-const local = JSON.parse(docker(['exec', '-e', 'PGPASSWORD=local-only-schema-2026',
+const localPassword = process.argv[2] ? 'local-only-restore-2026' : 'local-only-schema-2026';
+const local = JSON.parse(docker(['exec', '-e', `PGPASSWORD=${localPassword}`,
   containerName, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-Atqc', schemaQuery]));
 
 const differences = {};

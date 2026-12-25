@@ -13,6 +13,12 @@ const afterMigrations = process.argv[4] === '--after-migrations';
 assert.ok(process.argv[4] === undefined || afterMigrations);
 const expectedCounts = Object.fromEntries(Object.entries(snapshot.public_tables)
   .map(([tableName, rows]) => [tableName, rows.length]));
+// A dog created by a legacy client may have no prototype primary membership.
+// The foundation migration backfills it while retaining existing row IDs.
+const missingPrimaryDogs = afterMigrations ? snapshot.public_tables.dogs.filter((dog) =>
+  dog.deleted_at === null && !snapshot.public_tables.dog_members.some((member) =>
+    member.dog_id === dog.id && (member.role === 'PRIMARY_OWNER' || member.user_id === dog.owner))) : [];
+expectedCounts.dog_members += missingPrimaryDogs.length;
 const countEntries = Object.keys(expectedCounts).map((tableName) => {
   assert.match(tableName, /^[a-z_]+$/u);
   return `'${tableName}', (SELECT count(*) FROM public."${tableName}")`;
@@ -67,14 +73,20 @@ const compareRows = (tableName, expectedRows, sourceName) => {
   const rowOutput = execFileSync('docker', ['exec', '-e', 'PGPASSWORD=local-only-restore-2026',
     containerName, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-Atqc', rowQuery],
   { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
-  const restoredRows = JSON.parse(rowOutput);
+  const allRestoredRows = JSON.parse(rowOutput);
+  const expectedIds = new Set(expectedRows.map((row) => row.id));
+  const restoredRows = afterMigrations && tableName === 'dog_members'
+    ? allRestoredRows.filter((row) => expectedIds.has(row.id)) : allRestoredRows;
   assert.equal(restoredRows.length, expectedRows.length, `Row count differs for ${tableName}`);
   const removedColumns = afterMigrations && tableName === 'dog_images'
     ? ['is_primary'] : afterMigrations && tableName === 'dog_members' ? ['created_at'] : [];
   const project = (row) => Object.fromEntries(Object.keys(expectedRows[0] ?? {})
     .filter((key) => !removedColumns.includes(key))
     .map((key) => [key, row[key]]));
-  const expected = expectedRows.map((row) => JSON.stringify(canonicalValue(project(row)))).sort();
+  const expected = expectedRows.map((row) => JSON.stringify(canonicalValue(project(
+    afterMigrations && tableName === 'dog_members' && row.role === 'EDITOR'
+      ? { ...row, role: 'CO_OWNER' } : row
+  )))).sort();
   const restored = restoredRows.map((row) => JSON.stringify(canonicalValue(project(row)))).sort();
   assert.ok(restored.every((row, index) => row === expected[index]),
     `Restored values differ for ${tableName}`);
@@ -87,6 +99,14 @@ for (const [tableName, rows] of Object.entries(snapshot.public_tables)) {
 compareRows('auth.users', snapshot.auth_links.map(({ deleted_at, ...link }) => link), 'auth.users');
 compareRows('storage.objects', snapshot.storage_objects, 'storage.objects');
 if (afterMigrations) {
+  const ownershipViolations = execFileSync('docker', ['exec', '-e',
+    'PGPASSWORD=local-only-restore-2026', containerName, 'psql',
+    '-U', 'supabase_admin', '-d', 'postgres', '-Atqc',
+    `SELECT count(*) FROM public.dogs d WHERE d.lifecycle_state='ACTIVE'
+      AND (SELECT count(*) FROM public.dog_members m WHERE m.dog_id=d.id
+        AND m.role='PRIMARY_OWNER' AND m.left_at IS NULL AND m.user_id=d.owner) <> 1;`],
+  { encoding: 'utf8' });
+  assert.equal(Number(ownershipViolations), 0, 'Active dogs without a matching primary membership');
   // The migration moves primary selection to dogs and renames membership time.
   const primaryOutput = execFileSync('docker', ['exec', '-e',
     'PGPASSWORD=local-only-restore-2026', containerName, 'psql', '-U', 'supabase_admin',
@@ -126,6 +146,7 @@ if (afterMigrations) {
 console.log(JSON.stringify({ publicTables: Object.keys(expectedCounts).length,
   publicRows: Object.values(expectedCounts).reduce((sum, count) => sum + count, 0),
   authLinks: actual.auth_links, storageObjects: actual.storage_objects,
+  backfilledOwners: missingPrimaryDogs.length,
   checkedRelations: 5, restoredRowValues: 'verified except Auth deleted_at',
   migrationState: afterMigrations ? 'legacy images queued; ownership disabled' : 'not applied',
   result: 'verified' }));
