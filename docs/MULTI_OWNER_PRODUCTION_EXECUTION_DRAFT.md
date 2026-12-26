@@ -1,5 +1,9 @@
 # Multi-owner production execution sheet — draft, blocked
 
+## 2026-12-26 approved backup preflight
+
+Ester authorized production backup and migration/cutover conditional on successful verification. Fresh full logical database/Auth/Storage metadata dump restored all 7,167 rows across 59 tables, with exact order-independent row hashes. The fresh 65-file Storage capture, separate copy and all 25 fresh snapshot record groups matched. All 13 migrations and photo reconciliation were rehearsed again on that restored copy, with no unexplained data loss. See `MULTI_OWNER_TO_STORES_CHECKLIST.md` for the private locations and evidence. Managed backup list was empty, full service configuration export was not obtainable through the authorized interfaces, and deployed-function download failed. Existing settings/credentials will not be changed. Production execution remains paused pending explicit acceptance of the recovery-scope limitation or provision of the missing exports. No production writes have occurred.
+
 ## 2026-12-25 revised order and current evidence
 
 Ester selected production-first preparation on 2026-12-25 so reviewers can exercise the live feature. This supersedes the historical stores-first H1 below. The production change remains subject to explicit approval. The target is submission on 2026-12-26. There is no physical Android device; an emulator is the agreed verification route.
