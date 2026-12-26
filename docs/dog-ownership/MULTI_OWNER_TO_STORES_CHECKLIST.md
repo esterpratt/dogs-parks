@@ -12,7 +12,10 @@ The location fix is implemented on `fix/initial-map-location` at `aa3ef97`. It r
 
 - [ ] Complete the ownership merge into `main`, push and verify its Web deployment first.
 - [ ] Verify the location fix against the updated `main`, including first and repeat launches and a distant location. Merge `fix/initial-map-location` into `main`, push and verify the Web deployment.
-- [ ] After the location merge, decide with Ester whether to submit a dedicated iOS and Android update containing this fix alone or wait for additional fixes and release them together. The decision is open.
+- [ ] Verify the appearance fix after the location deployment and against the updated `main`. Merge `fix/system-theme-menu` into `main`, push and verify the Web deployment.
+- [ ] After both fixes are verified, decide with Ester on the next iOS and Android release scope. A combined release containing location and appearance is recommended. Confirm version/build numbers in the stores, build/sign against the merged source, verify the native candidates, and obtain the existing separate approvals for store submission and public publication.
+
+The appearance fix is implemented on `fix/system-theme-menu` at `f38919d`, based on `fix/initial-map-location` at `7d80a35`. It defaults to device appearance, follows system changes, preserves explicit choices and exposes the device/light/dark selector in the menu for guests and signed-in users. All 138 unit tests, lint, build and diff checks passed. Before merging, verify initial system appearance, live system changes, manual override and persistence after relaunch, returning to device mode, and guest/signed-in menu access on Web, iPhone and the Android emulator. The native and browser manual checks are pending. No database migrations are needed for this fix.
 
 Track the follow-up in [the location ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
 

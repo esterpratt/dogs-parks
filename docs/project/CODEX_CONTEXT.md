@@ -8,7 +8,7 @@ The only remaining feature task is to merge `release/multi-owner-2026-12-26` int
 
 Short bootstrap and handoff; Notion is the task source of truth. Permanent coding instructions live in `AGENTS.md`. Release and prior-work status below reflect the user-provided handoff.
 
-After the ownership merge, the next planned merge is `fix/initial-map-location`. Decide on a dedicated or combined native store release after that merge. See the [follow-up release checklist](../dog-ownership/MULTI_OWNER_TO_STORES_CHECKLIST.md#follow-up-release--initial-map-location-2026-12-26) and [Notion ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
+After the ownership merge and Web deployment, verify and merge `fix/initial-map-location`, push and verify its Web deployment, then verify and merge `fix/system-theme-menu`, push and verify its Web deployment. The appearance branch includes the location branch history. A combined native release covering both fixes is recommended, with final scope and store submission/publication subject to the existing approvals. See the [follow-up release checklist](../dog-ownership/MULTI_OWNER_TO_STORES_CHECKLIST.md#follow-up-release--initial-map-location-2026-12-26) and [Notion ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
 
 ## Historical project context (superseded ownership release status)
 
