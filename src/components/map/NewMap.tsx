@@ -27,6 +27,8 @@ import { useInitLocation } from '../../hooks/useInitLocation';
 import { WeatherButton } from '../weather/WeatherButton';
 import { isRTL } from '../../utils/language';
 import { useOrientationContext } from '../../context/OrientationContext';
+import { getLastKnownLocation } from '../../utils/lastKnownLocation';
+import { Loader } from '../Loader';
 import styles from './NewMap.module.scss';
 
 const ParkPopupLazy = lazy(() => import('../parks/ParkPopupLazy'));
@@ -36,16 +38,25 @@ interface NewMapProps {
   location?: Location | undefined;
 }
 
-const NewMap: React.FC<NewMapProps> = ({ location, className }) => {
+const NewMap: React.FC<NewMapProps> = (props) => {
+  const { location, className } = props;
   const userLocation = useInitLocation();
+  const hasResolvedInitialLocation = useUserLocation(
+    (state) => state.hasResolvedInitialLocation
+  );
   const { i18n } = useTranslation();
   const isRTLMode = isRTL(i18n.language);
   const orientation = useOrientationContext((state) => state.orientation);
   const isLandscape = orientation === 'landscape';
   const setUserLocation = useUserLocation((state) => state.setUserLocation);
-  const [center, setCenter] = useState<Location>(
-    location ?? userLocation ?? DEFAULT_LOCATION
+  const [lastKnownLocation] = useState(getLastKnownLocation);
+  const [selectedCenter, setSelectedCenter] = useState<Location | undefined>(
+    location
   );
+  const [animateCenter, setAnimateCenter] = useState(false);
+  // Use the cached position only as a map center until a live fix is available.
+  const center =
+    selectedCenter ?? userLocation ?? lastKnownLocation ?? DEFAULT_LOCATION;
   const [activePark, setActivePark] = useState<Park | null>(null);
   const [directions, setDirections] = useState<{
     distanceKm?: number;
@@ -72,19 +83,23 @@ const NewMap: React.FC<NewMapProps> = ({ location, className }) => {
 
   useEffect(() => {
     if (!location && userLocation && !hasAppliedUserLocationRef.current) {
-      setCenter(userLocation);
+      setSelectedCenter(userLocation);
       hasAppliedUserLocationRef.current = true;
     }
   }, [location, userLocation]);
 
-  const setCenterByPosition = (position: {
-    coords: { lat: number; long: number };
-  }) => {
-    setCenter({
-      lat: position.coords.lat,
-      long: position.coords.long,
-    });
-  };
+  const setCenterByPosition = useCallback(
+    (position: { coords: { lat: number; long: number } }) => {
+      // Explicitly chosen destinations keep the existing animation and take priority.
+      hasAppliedUserLocationRef.current = true;
+      setAnimateCenter(true);
+      setSelectedCenter({
+        lat: position.coords.lat,
+        long: position.coords.long,
+      });
+    },
+    []
+  );
 
   const setUserCenter = async (
     cbc: ((position: { coords: Location }) => void)[]
@@ -112,6 +127,20 @@ const NewMap: React.FC<NewMapProps> = ({ location, className }) => {
     setDirections(undefined);
     setActivePark(park);
   };
+
+  // On a first launch, wait for the initial fix before mounting the map.
+  if (
+    !location &&
+    !userLocation &&
+    !lastKnownLocation &&
+    !hasResolvedInitialLocation
+  ) {
+    return (
+      <div className={className}>
+        <Loader inside />
+      </div>
+    );
+  }
 
   return (
     <div className={className}>
@@ -151,7 +180,7 @@ const NewMap: React.FC<NewMapProps> = ({ location, className }) => {
             }}
           />
         )}
-        <MapCenter center={mapCenter} />
+        <MapCenter center={mapCenter} animate={animateCenter} />
         {directions?.geoJSONObj && (
           <Routing geoJSONObj={directions?.geoJSONObj} />
         )}

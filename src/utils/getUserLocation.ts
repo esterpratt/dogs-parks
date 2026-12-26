@@ -63,7 +63,11 @@ async function getUserLocationInternal() {
       if ('geolocation' in navigator) {
         position = {
           position: await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject);
+            // Bound the initial map's wait on web, as on native platforms.
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              timeout: 6000,
+              maximumAge: 60000,
+            });
           }),
         };
       }

@@ -8,12 +8,23 @@ export const useInitLocation = () => {
   const setIsLocationDenied = useUserLocation(
     (state) => state.setIsLocationDenied
   );
+  const setHasResolvedInitialLocation = useUserLocation(
+    (state) => state.setHasResolvedInitialLocation
+  );
 
   useEffect(() => {
     if (!userLocation) {
-      initializeUserLocation({ setUserLocation, setIsLocationDenied });
+      // Release the initial map loader even if location is unavailable or denied.
+      initializeUserLocation({ setUserLocation, setIsLocationDenied }).finally(
+        setHasResolvedInitialLocation
+      );
     }
-  }, [userLocation, setIsLocationDenied, setUserLocation]);
+  }, [
+    userLocation,
+    setIsLocationDenied,
+    setUserLocation,
+    setHasResolvedInitialLocation,
+  ]);
 
   return userLocation;
 };

@@ -10,12 +10,15 @@ import { App } from '@capacitor/app';
 import { Location } from '../types/park';
 import { PluginListenerHandle } from '@capacitor/core';
 import { initializeUserLocation } from '../utils/initializeUserLocation';
+import { saveLastKnownLocation } from '../utils/lastKnownLocation';
 
 interface LocationStoreProps {
   userLocation: Location | undefined;
   setUserLocation: (location: Location) => void;
   isLocationDenied: boolean;
   setIsLocationDenied: (isLocationDenied: boolean) => void;
+  hasResolvedInitialLocation: boolean;
+  setHasResolvedInitialLocation: () => void;
 }
 
 const UserLocationContext = createContext<
@@ -32,7 +35,14 @@ export const UserLocationProvider = ({
   const [store] = useState(() =>
     createStore<LocationStoreProps>((set) => ({
       userLocation: undefined,
-      setUserLocation: (userLocation) => set(() => ({ userLocation })),
+      setUserLocation: (userLocation) => {
+        // Only successful live locations enter this store and the saved map center.
+        saveLastKnownLocation(userLocation);
+        set({ userLocation });
+      },
+      hasResolvedInitialLocation: false,
+      setHasResolvedInitialLocation: () =>
+        set({ hasResolvedInitialLocation: true }),
       isLocationDenied: false,
       setIsLocationDenied: (isLocationDenied) =>
         set(() => ({ isLocationDenied })),
