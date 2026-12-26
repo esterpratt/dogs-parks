@@ -30,6 +30,9 @@ const Image = (props: ImageProps) => {
     if (src !== prevSrc.current) {
       setNewImageLoaded(false);
       setShowLoader(false);
+      // A new primary photo or refreshed signed URL must recover from a
+      // previous image's load failure.
+      setError(null);
       prevSrc.current = src;
     }
   }, [src, prevSrc]);

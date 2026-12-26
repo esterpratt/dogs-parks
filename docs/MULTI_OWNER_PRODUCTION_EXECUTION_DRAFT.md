@@ -10,6 +10,8 @@ Ester selected production-first preparation on 2026-12-25 so reviewers can exerc
 
 - 2026-12-26: Android staging emulator passed clean sign-in, solo/shared profiles, ownership screens, add-owner dialog and friend search. Production native assets restored; production artifacts verified against recorded hashes. Signed staging iPhone build installed and launched on the paired device with Ester’s consent; physical verification pending. Android signing and console maxima remain pending. The current private snapshot includes public data, Auth identity links and independent Storage bytes; it does not include the full Auth credential/session state or managed settings.
 
+- Physical photo follow-up: the newly uploaded JPEG and previous PNG were both stored and downloadable; a five-dog pack thumbnail regression was reproduced and corrected. The replacement production candidates in the `profile-photo-fix` subdirectory supersede the original artifacts. All 128 tests passed, and the browser confirmed the thumbnail and the primary/secondary state after reopening. The replacement physical staging retest remains pending. Consult the release checklist for the current artifact hashes.
+
 ### Revised execution sequence (review and approval required)
 
 1. Freeze the verified candidate source and artifact hashes, confirm store build maxima, prepare working reviewer accounts and verify iOS and Android emulator behavior. Android distribution signing must be completed with the established upload key.

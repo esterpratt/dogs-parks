@@ -44,7 +44,7 @@ const ProfileResolved: React.FC<ProfileResolvedProps> = (props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const dogImages = useQueries({
+  const dogImageQueries = useQueries({
     queries: dogs.map((dog: Dog) => {
       return {
         queryKey: ['dogImage', dog.id],
@@ -55,12 +55,10 @@ const ProfileResolved: React.FC<ProfileResolvedProps> = (props) => {
     }),
   });
 
-  const dogImagesToDisplay =
-    !dogImages || dogImages.length === 0
-      ? new Array(dogs?.length || 1).fill(null)
-      : dogImages.length > 4
-        ? dogImages.slice(0, 4)
-        : [...dogImages.map((image) => image.data)];
+  // Keep a URL for every dog card. Only the overlapping profile header is
+  // limited to four images, and it must receive URLs rather than query results.
+  const dogImages = dogImageQueries.map(({ data }) => data ?? null);
+  const headerDogImages = dogImages.length ? dogImages.slice(0, 4) : [null];
 
   const { isAllowedToViewProfile } = useIsAllowedToViewProfile({
     user,
@@ -154,13 +152,13 @@ const ProfileResolved: React.FC<ProfileResolvedProps> = (props) => {
             />
           ) : null
         }
-        imgCmp={dogImagesToDisplay.map((dogImage: string, index: number) => {
+        imgCmp={headerDogImages.map((dogImage, index) => {
           return (
             <HeaderImage
               key={index}
               imgSrc={dogImage}
               className={styles.img}
-              style={{ zIndex: dogImagesToDisplay.length - index }}
+              style={{ zIndex: headerDogImages.length - index }}
               NoImgIcon={DogIcon}
               size={dogs.length > 1 ? 112 : undefined}
             />
@@ -210,7 +208,7 @@ const ProfileResolved: React.FC<ProfileResolvedProps> = (props) => {
             user,
             dogs,
             isSignedInUser,
-            dogImages: dogImagesToDisplay,
+            dogImages,
           }}
         />
       </div>
