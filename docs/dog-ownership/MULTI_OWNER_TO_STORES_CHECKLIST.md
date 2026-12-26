@@ -1,5 +1,7 @@
 # Multi-owner: store review and final merge
 
+For the cross-project branch and release order, see the [central release plan](../RELEASE_PLAN.md).
+
 ## Current release status — 2026-12-26
 
 Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
