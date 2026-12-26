@@ -1,5 +1,12 @@
 # Multi-owner: remaining route to the stores
 
+## 2026-12-26 production cutover completed
+
+- Ester accepted the full logical recovery scope and approved the additional scheduled-worker migration after staging passed. Fresh preflight compared all 25 public/Auth-link/Storage groups to the verified backup: no drift, six ledger entries. `delete-user` deployed with JWT verification, early maintenance gate applied and confirmed closed, all 14 approved migrations recorded individually and atomically (20 ledger entries). Scoped scheduler configured in Vault and Edge secret storage; `process-dog-storage-jobs` and ownership-aware `send-push-notification` deployed with JWT verification. No existing service credential changed.
+- Legacy direct dog-photo writes disabled. Reconciliation added six image rows, retired zero and changed one primary. All 21 intended worker jobs completed (20 + 1, zero failures); 3,507,546 bytes individually verified against the backup, both retained sources and destination copies. Before reopening: 25 original Auth users, 19 original dogs, zero missing primary members/photos, zero missing photo objects or unfinished jobs. Activation transaction enabled ownership IOS minimum build 15 and ANDROID minimum 13, left WEB disabled, and opened the write gate. Read-only verification confirmed these exact values and no pending jobs. Post-activation count: 86 Storage objects including all 65 originals.
+- Production Cron reports successful runs. Anonymous calls to the three deployed handlers all return 401. Current verified state and execution evidence are saved in the protected cutover backup directory. Store candidates remain the verified signed IPA/AAB. No store upload, review submission, Web deployment or public release has occurred.
+- Outstanding: real production reviewer journey and event-to-Push delivery. A proposed creation of two explicitly synthetic private reviewer accounts and three demonstration dogs was rejected by automatic review pending specific user approval. No reviewer accounts or records were created. Production-configured iPhone development build preparation is underway; await approval of reviewer accounts or existing test credentials. Store console build maxima and separate submission approval remain required.
+
 ## 2026-12-26 approved cutover preflight
 
 - Ester approved protected production backup and the cutover **conditional on successful verification**, with separate approval for store submission. Signed candidates are verified as recorded below; store console highest build check remains requested.
