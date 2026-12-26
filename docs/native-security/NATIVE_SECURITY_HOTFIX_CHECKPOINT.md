@@ -1,6 +1,6 @@
 # Native security hotfix checkpoint
 
-Prepared 2026-11-06 on `fix/capacitor-7-security-hotfix`. This is a source and local-build checkpoint, not evidence that a patched app is available in either store. The [release sequence](MULTI_OWNER_NEXT_STEPS.md) still governs publication and the later ownership rollout.
+Prepared 2026-11-06 on `fix/capacitor-7-security-hotfix`. This is a source and local-build checkpoint, not evidence that a patched app is available in either store. The [release sequence](../dog-ownership/MULTI_OWNER_NEXT_STEPS.md) still governs publication and the later ownership rollout.
 
 ## Prepared source
 

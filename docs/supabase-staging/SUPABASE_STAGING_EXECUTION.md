@@ -132,7 +132,7 @@ Read with `supabase migration list --linked`. Applied versions:
 20260918180306
 ```
 
-All nine feature migrations in the [ordered production inventory](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md#ordered-feature-migration-inventory) are absent from the live ledger. No migration was applied or repaired. The undocumented baseline still prevents bootstrapping an empty project by replaying the repository ledger alone.
+All nine feature migrations in the [ordered production inventory](../dog-ownership/SUPABASE_PRODUCTION_ROLLOUT_PLAN.md#ordered-feature-migration-inventory) are absent from the live ledger. No migration was applied or repaired. The undocumented baseline still prevents bootstrapping an empty project by replaying the repository ledger alone.
 
 ## Protected local schema artifacts
 

@@ -37,7 +37,7 @@ Git was clean at `2bbdaae` before this preparation. The replacement iOS and Andr
 
 **Play Production draft follow-up:** In the saved draft, review the displayed package, minimum API 24, target API 36, App content and location declarations, and localized notes below. Record any warnings. Do not start rollout without separate approval. Internal testing is intentionally skipped by Ester's choice, so a Play-installed Android smoke result remains absent. Record that gap for the separate public-rollout decision.
 
-The Android draft upload was specifically approved and completed by Ester's report. No App Review submission, public rollout, or production database change is authorized by this preparation. The twelve ownership migrations, worker, and feature enablement remain behind the compatibility and preservation gates in [the release sequence](MULTI_OWNER_NEXT_STEPS.md).
+The Android draft upload was specifically approved and completed by Ester's report. No App Review submission, public rollout, or production database change is authorized by this preparation. The twelve ownership migrations, worker, and feature enablement remain behind the compatibility and preservation gates in [the release sequence](../dog-ownership/MULTI_OWNER_NEXT_STEPS.md).
 
 ## Current store status and Play blocker: 2026-11-14
 
@@ -108,4 +108,4 @@ Recheck the hashes immediately before selecting files for upload. Do not use the
 | Review submission / approval | Pending | Pending |
 | Public release and first installed public build | Pending | Pending |
 
-Record timestamps, exact release notes, track, rollout percentage, console status, and any rejection or warning when each gate changes. Continue the old-client overlap described in [the release sequence](MULTI_OWNER_NEXT_STEPS.md); this hotfix does not authorize ownership migrations or enablement.
+Record timestamps, exact release notes, track, rollout percentage, console status, and any rejection or warning when each gate changes. Continue the old-client overlap described in [the release sequence](../dog-ownership/MULTI_OWNER_NEXT_STEPS.md); this hotfix does not authorize ownership migrations or enablement.

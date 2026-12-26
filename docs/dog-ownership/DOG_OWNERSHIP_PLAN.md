@@ -1,14 +1,20 @@
 # Shared dog ownership plan
 
+## Current release status — 2026-12-26
+
+Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+
+The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+
 Planning checkpoint: 2026-09-26. Final implementation plan: 2026-09-26. Source: user decisions in the planning conversation and the [existing Notion ticket](https://app.notion.com/p/3e24e04c2ff1810592a3cb0f61d736d4).
 
 ## Resume here
 
-Product, design and technical decisions below are confirmed; do not ask the user to choose them again. Ownership slices 1–10 are implemented and locally tested; staging has exercised the main browser journeys. Production rollout, released-client compatibility, and native verification remain open, as recorded in [CODEX_CONTEXT.md](CODEX_CONTEXT.md) and the [current test plan](DOG_OWNERSHIP_TEST_PLAN.md). The table/deletion-rule inventory and complete clickable proposal in [DOG_OWNERSHIP_SCHEMA_AND_UX.md](DOG_OWNERSHIP_SCHEMA_AND_UX.md) remain the implementation contract. On 2026-10-27, Ester narrowed support recovery to contextual information for users where needed. No administrative ownership-recovery RPC or support procedure is part of this feature release. Earlier references below to a required support-recovery RPC are historical and superseded by this decision.
+Product, design and technical decisions below are confirmed; do not ask the user to choose them again. Ownership slices 1–10 are implemented and locally tested; staging has exercised the main browser journeys. Production rollout, released-client compatibility, and native verification remain open, as recorded in [../project/CODEX_CONTEXT.md](../project/CODEX_CONTEXT.md) and the [current test plan](DOG_OWNERSHIP_TEST_PLAN.md). The table/deletion-rule inventory and complete clickable proposal in [DOG_OWNERSHIP_SCHEMA_AND_UX.md](DOG_OWNERSHIP_SCHEMA_AND_UX.md) remain the implementation contract. On 2026-10-27, Ester narrowed support recovery to contextual information for users where needed. No administrative ownership-recovery RPC or support procedure is part of this feature release. Earlier references below to a required support-recovery RPC are historical and superseded by this decision.
 
 If implementation exposes a genuinely new material product choice, ask one focused question directly in chat. Routine schema, testing and UI implementation choices are resolved below and should not restart design discovery.
 
-Read [CODEX_CONTEXT.md](CODEX_CONTEXT.md) for the live audit, access, security findings and other project context. Notion remains the task source of truth.
+Read [../project/CODEX_CONTEXT.md](../project/CODEX_CONTEXT.md) for the live audit, access, security findings and other project context. Notion remains the task source of truth.
 
 ## Confirmed ownership and privacy rules
 
@@ -21,7 +27,7 @@ Read [CODEX_CONTEXT.md](CODEX_CONTEXT.md) for the live audit, access, security f
 - Owners cannot remove another owner through normal product actions. Leaving is distinct from deleting the dog.
 - Hidden owners' names and avatars are visible to fellow owners in the owner-only Ownership tab. Disclose this before joining; hide mode remains outside that group.
 - Preserve friend search returning user cards and existing privacy/discoverability rules. Do not expose ownership lists to non-owners.
-- Follow-up design agreed 2026-10-11: person-first user cards retain the first dog photo and existing dimensions/behavior, with dog names secondary after “Human of”. Implementation is deferred; see [the short user-card plan](USER_CARD_PLAN.md).
+- Follow-up design agreed 2026-10-11: person-first user cards retain the first dog photo and existing dimensions/behavior, with dog names secondary after “Human of”. Implementation is deferred; see [the short user-card plan](../user-card/USER_CARD_PLAN.md).
 - Check-in stays user-based. Accompanying-dog selection and deduplicated dog attendance are separate scope.
 
 ## Confirmed invitations and ownership requests
@@ -135,7 +141,7 @@ Each behavior slice starts with failing local integration tests and ends with fo
 10. **Account-deletion review and hardening.** Route Settings through the review page, apply all dog transitions atomically before Auth deletion, paginate user-scoped cleanup, preserve shared dog images and surface manual recovery for partial post-Auth failure.
 11. **Compatibility and release rollout.** After the release rehearsal and contextual support information are verified, ship the prerequisite client, set platform minimum versions, enable shared ownership gradually, monitor invariant/storage/auth denials and only later retire legacy paths. Security fixes may deploy earlier.
 
-Detailed handoffs added 2026-10-03: [permanent staging and selected-data import](SUPABASE_STAGING_PLAN.md) and [production upgrade, data preservation and release runbook](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md). The user wants email support to Ester with manual administrative action, and persistent staging using selected copies of their production data. These plans are not executed deployments; they specify remaining policy decisions, bootstrap/history reconciliation, old-client verification, safe sequencing and recovery gates.
+Detailed handoffs added 2026-10-03: [permanent staging and selected-data import](../supabase-staging/SUPABASE_STAGING_PLAN.md) and [production upgrade, data preservation and release runbook](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md). The user wants email support to Ester with manual administrative action, and persistent staging using selected copies of their production data. These plans are not executed deployments; they specify remaining policy decisions, bootstrap/history reconciliation, old-client verification, safe sequencing and recovery gates.
 
 General reliability backlog, package upgrades, redesign, React Native migration, duplicate-profile merging and dog-attendance redesign are not implicit scope additions.
 
@@ -167,4 +173,4 @@ Repository prerequisite audit on 2026-09-26: Docker CLI and Supabase CLI are ins
 
 ## Copyable implementation prompt
 
-Read `AGENTS.md`, `docs/CODEX_CONTEXT.md`, `docs/DOG_OWNERSHIP_PLAN.md`, and `docs/DOG_OWNERSHIP_SCHEMA_AND_UX.md`. Treat the product, design and technical contracts as final. Start with implementation sequence slice 1: establish the reproducible local Supabase Docker bootstrap and real Auth/RLS/RPC/Storage test runner without writing to the live project. Account for the incomplete checked-in migration history and missing seed. Do not implement the support-recovery RPC; its operational policy remains intentionally open. Demonstrate failing tests before each behavior slice and follow the repository branch, verification, commit, merge and push workflow.
+Read `AGENTS.md`, `docs/project/CODEX_CONTEXT.md`, `docs/dog-ownership/DOG_OWNERSHIP_PLAN.md`, and `docs/dog-ownership/DOG_OWNERSHIP_SCHEMA_AND_UX.md`. Treat the product, design and technical contracts as final. Start with implementation sequence slice 1: establish the reproducible local Supabase Docker bootstrap and real Auth/RLS/RPC/Storage test runner without writing to the live project. Account for the incomplete checked-in migration history and missing seed. Do not implement the support-recovery RPC; its operational policy remains intentionally open. Demonstrate failing tests before each behavior slice and follow the repository branch, verification, commit, merge and push workflow.

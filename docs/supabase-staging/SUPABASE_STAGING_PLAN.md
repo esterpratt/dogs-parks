@@ -10,10 +10,10 @@ The user subsequently created the staging project and authorized copying both se
 
 Related plans:
 
-- [Production upgrade and release](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md).
-- [Ownership product/implementation contract](DOG_OWNERSHIP_PLAN.md).
-- [Ownership schema and UX contract](DOG_OWNERSHIP_SCHEMA_AND_UX.md).
-- [Current handoff](CODEX_CONTEXT.md).
+- [Production upgrade and release](../dog-ownership/SUPABASE_PRODUCTION_ROLLOUT_PLAN.md).
+- [Ownership product/implementation contract](../dog-ownership/DOG_OWNERSHIP_PLAN.md).
+- [Ownership schema and UX contract](../dog-ownership/DOG_OWNERSHIP_SCHEMA_AND_UX.md).
+- [Current handoff](../project/CODEX_CONTEXT.md).
 - Existing Notion ticket: <https://app.notion.com/p/3e24e04c2ff1810592a3cb0f61d736d4>.
 
 ## Starting facts to verify again
@@ -81,7 +81,7 @@ Exit: legacy data is usable on staging and matches the approved selection. A ret
 
 ## Phase S4 — Apply the feature and operate background cleanup
 
-1. Use the ordered migration inventory in [the production plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md#ordered-feature-migration-inventory). Compare it with current files and staging history; apply only missing reviewed migrations. Enum additions and dependent migrations must use the transaction boundaries proven by the local runner.
+1. Use the ordered migration inventory in [the production plan](../dog-ownership/SUPABASE_PRODUCTION_ROLLOUT_PLAN.md#ordered-feature-migration-inventory). Compare it with current files and staging history; apply only missing reviewed migrations. Enum additions and dependent migrations must use the transaction boundaries proven by the local runner.
 2. Inspect migration failures as data/schema evidence. Resolve exceptions through new migration files or an approved explicit reconciliation; do not edit applied migrations or delete source records to make constraints pass.
 3. Deploy `delete-user` and `process-dog-storage-jobs` with their dependencies. Verify gateway JWT configuration and each function's internal authentication against actual staging keys. The local `verify_jwt=false` setting is not a production/staging security decision to copy blindly.
 4. Establish a service-authenticated invocation mechanism for storage jobs. Inspect the worker's claim/batch/retry behavior; provide a repeatable manual drain command first, then a documented scheduler if needed. Scheduling/credentials are not provided merely by deploying the function.
@@ -109,11 +109,11 @@ Exit: imported legacy data survives the feature migration; ownership routes and 
 - Anonymous/outsider writes fail; roster/photo rights follow the contract; privileged function endpoints reject unauthorized callers.
 - Imported personal baseline is preserved while destructive fixtures can be recreated. No real push/email or production call escaped staging.
 - Run `npm test`, relevant existing e2e scripts, `npm run lint`, `npm run build`, `git diff --check` for implementation changes; the full Supabase contract suite remains local Docker only. Report manual/native coverage and skipped checks accurately.
-- Update the execution manifest, Notion ticket and `CODEX_CONTEXT.md` with actual project ref, commits, verification, remaining choices and next action. Follow repository commit/merge/push workflow; do not imply staging deployment authorizes production deployment.
+- Update the execution manifest, Notion ticket and `../project/CODEX_CONTEXT.md` with actual project ref, commits, verification, remaining choices and next action. Follow repository commit/merge/push workflow; do not imply staging deployment authorizes production deployment.
 
 ## Resume prompt
 
-> Implement `docs/SUPABASE_STAGING_PLAN.md`. Read `AGENTS.md` and `docs/CODEX_CONTEXT.md` first. Verify the existing production identity and migration history read-only, resolve the staging project/access and selected-data manifest, and create an independent persistent staging environment. Import my selected profiles/dogs/photos/parks with independent staging logins, rehearse the legacy upgrade, and provide a named local staging run command. Keep the disposable Docker tests separate. Report any missing account/billing/data-selection input and continue independent preparation. Do not deploy to production as part of staging setup.
+> Implement `docs/supabase-staging/SUPABASE_STAGING_PLAN.md`. Read `AGENTS.md` and `docs/project/CODEX_CONTEXT.md` first. Verify the existing production identity and migration history read-only, resolve the staging project/access and selected-data manifest, and create an independent persistent staging environment. Import my selected profiles/dogs/photos/parks with independent staging logins, rehearse the legacy upgrade, and provide a named local staging run command. Keep the disposable Docker tests separate. Report any missing account/billing/data-selection input and continue independent preparation. Do not deploy to production as part of staging setup.
 
 ## Sources and platform caveats
 

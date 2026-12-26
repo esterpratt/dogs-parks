@@ -1,4 +1,10 @@
-# Multi-owner production execution sheet — draft, blocked
+# Multi-owner production execution sheet — completed, awaiting store approval
+
+## Current release status — 2026-12-26
+
+Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+
+The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
 
 ## 2026-12-26 production execution completed
 

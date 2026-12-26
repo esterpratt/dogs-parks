@@ -1,5 +1,11 @@
 # Supabase production upgrade and ownership release
 
+## Current release status — 2026-12-26
+
+Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+
+The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+
 **2026-11-21 sequencing correction:** A staging test reproduced the published `e91160c` table-presence switch using private `dog_images` metadata while an older client could still write readable files directly to `users` with flags disabled. Those late old files were absent from the published client's image list. The P5 framework below must not be used as a prolonged “backend first, old photo writes open” overlap. With Ester's chosen app-update boundary, the current candidate is to publish tested new clients with an old-backend fallback first, then combine the approved schema/Edge change, controlled write pause, photo reconciliation and enablement in a short reviewed window. Store-review access while production lacks the feature and a real maintenance control remain blockers. See [the current execution draft](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md) for hold points. This correction changes no production state.
 
 2026-11-21 photo-editing decision: Ester chose an app-update boundary for old direct `users` Storage writes. Keep them enabled during the supported overlap, retain readable source files, and pause them only during an approved final cutover after new native apps are available. The 2026-11-21 isolated Storage contract passed for read/list access and denied upload/move/delete after the pause. Already-installed old binaries cannot gain a new update prompt, so their actual error and the update route remain a release check. No ongoing late-write synchronization bridge is planned for the post-cutover period.
@@ -14,7 +20,7 @@ Preserve all existing users, dog profiles, parks, relationships and photos while
 
 Support information uses Ester's existing email contact path in relevant app screens. This feature adds no administrative ownership recovery action.
 
-Companion documents: [staging/data-import plan](SUPABASE_STAGING_PLAN.md), [ownership contract](DOG_OWNERSHIP_PLAN.md), [schema/UX contract](DOG_OWNERSHIP_SCHEMA_AND_UX.md), [handoff](CODEX_CONTEXT.md). Existing Notion ticket: <https://app.notion.com/p/3e24e04c2ff1810592a3cb0f61d736d4>.
+Companion documents: [staging/data-import plan](../supabase-staging/SUPABASE_STAGING_PLAN.md), [ownership contract](DOG_OWNERSHIP_PLAN.md), [schema/UX contract](DOG_OWNERSHIP_SCHEMA_AND_UX.md), [handoff](../project/CODEX_CONTEXT.md). Existing Notion ticket: <https://app.notion.com/p/3e24e04c2ff1810592a3cb0f61d736d4>.
 
 This documentation request is not authorization to execute production mutations. A future agent should complete read-only assessment, staging rehearsal and the concrete command/recovery manifest before seeking any missing production authority. Do not invent guarantees from the feature-disabled defaults.
 
@@ -150,11 +156,11 @@ The implementing agent must leave:
 - Staging rehearsal results for the exact production sequence and legacy-client matrix.
 - Completed release execution sheet, backup recovery verification and tested stop/rollback procedures.
 - Exact git SHA, migration/function versions, platform compatibility/build values, remaining legacy dependencies, worker operation and monitoring owner.
-- Updated `CODEX_CONTEXT.md` and the existing Notion ticket; mark the feature complete only after required rollout/support acceptance, not merely after documenting or deploying SQL.
+- Updated `../project/CODEX_CONTEXT.md` and the existing Notion ticket; mark the feature complete only after required rollout/support acceptance, not merely after documenting or deploying SQL.
 
 ## Resume prompt
 
-> Prepare and execute the next authorized stage of `docs/SUPABASE_PRODUCTION_ROLLOUT_PLAN.md`. Read `AGENTS.md`, `docs/CODEX_CONTEXT.md` and the staging plan first. Verify production read-only, preserve all existing data, test actual released-client calls, verify contextual support information and credential dependencies, and rehearse the complete ordered rollout in staging. Produce the exact release/backup/recovery execution sheet before requesting missing production deployment approval. Do not assume feature-disabled SQL preserves older-client behavior, and do not run destructive tests on production.
+> Prepare and execute the next authorized stage of `docs/dog-ownership/SUPABASE_PRODUCTION_ROLLOUT_PLAN.md`. Read `AGENTS.md`, `docs/project/CODEX_CONTEXT.md` and the staging plan first. Verify production read-only, preserve all existing data, test actual released-client calls, verify contextual support information and credential dependencies, and rehearse the complete ordered rollout in staging. Produce the exact release/backup/recovery execution sheet before requesting missing production deployment approval. Do not assume feature-disabled SQL preserves older-client behavior, and do not run destructive tests on production.
 
 ## Official references
 

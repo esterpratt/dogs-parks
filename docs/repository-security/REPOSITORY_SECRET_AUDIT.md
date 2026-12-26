@@ -1,4 +1,13 @@
-# Repository secret audit — 2026-10-03
+# Repository secret audit
+
+## Follow-up — 2026-12-26
+
+- Refreshed remote Git references from origin and inspected all locally available refs, including the submitted multi-owner release branch. Gitleaks 8.30.1 (official release, checksum verified) scanned 942 commits and reported 11 historical findings: three Firebase client API-key findings and eight duplicate rule findings for four local-demo Supabase JWT examples. No privileged production credential was detected by this scan.
+- Scanned the complete current tracked-file snapshot, including the relocated documentation, and separately scanned all 19 files under `docs`. Both Gitleaks scans returned zero findings. An independent scan of 6,072 distinct Git blobs compared 13 locally configured credential values (including review/staging passwords) and checked recognizable key/token formats without printing values. No exact local credential match was found. Its broad literal-assignment rule also matched translations, test fixtures and configuration/code strings; no such match appeared in documentation.
+- Checked Git-tracked and historical paths for environment files, signing files, private login files and backup/export material. The current environment files, Firebase configuration and review/staging login files are ignored and untracked. Historical Firebase client configuration remains in Git history. Documentation includes release hashes, aggregate counts, project identifiers and paths to private evidence, with no actual reviewer login credentials or backup contents.
+- Historical Firebase API-key restrictions and live webhook credentials remain outside this repository scan. GitHub Actions logs/artifacts, external services, deleted remote refs and arbitrary unknown secret formats were outside the verified scope. No history rewrite, credential rotation or production change was performed.
+
+## Original audit — 2026-10-03
 
 Scope: the tracked checkout, every available Git object reachable through local refs, and pushed history reachable from `origin/main`. This was a repository audit; it did not inspect GitHub Actions logs/artifacts, PR attachments, inaccessible remote refs, or live cloud secret/configuration stores.
 

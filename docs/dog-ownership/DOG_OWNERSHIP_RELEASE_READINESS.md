@@ -1,5 +1,11 @@
 # Shared dog ownership release readiness
 
+## Current release status — 2026-12-26
+
+Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+
+The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+
 **2026-11-21 partial backup continuation:** A read-only, production-linked Supabase CLI export saved `public` schema and data SQL privately. Its two files passed SHA-256 and permission checks; 23 schema/data tables and 1,682 COPY rows matched the prior private snapshot's per-table counts. The dump was then loaded into a networkless disposable PostgreSQL 15.8 container; every public row value matched the snapshot, and the container was removed. Four outbound webhook triggers were omitted only from the local restore to avoid external calls. This is an additional application-data preservation and database restore check, not a full Auth/Storage/settings backup or a proved running-service recovery. The exact evidence and remaining gates are in [the execution draft](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md).
 
 **2026-11-21 photo-editing decision:** Ester chose an app-update boundary rather than ongoing synchronization for old direct `users` Storage photo edits. Keep old writes on during the supported overlap. Once the new native apps are available and a reviewed cutover is ready, pause old direct writes, reconcile late changes, verify copies and retain legacy sources for reading. An already-installed old binary cannot gain a new explanatory update prompt; verify its actual denied-operation behavior and provide an update route through channels the installed version supports. No production photo switch was changed by this decision.

@@ -1,8 +1,14 @@
 # Multi-owner release decision tree
 
+## Current release status — 2026-12-26
+
+Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+
+The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+
 **2026-11-21 release-order correction:** A disposable upgraded-staging check confirmed that the published `e91160c` client switches to private `dog_images` when the compatibility table appears, while two photos written directly by an older client remained readable in `users` but absent from that new metadata list. The earlier “backend first, flags disabled, old photo writes open while stores review the next app” sequence is not a safe stable overlap. The [current store checklist](MULTI_OWNER_TO_STORES_CHECKLIST.md) and [execution draft](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md) put tested new client availability before a controlled backend/photo cutover, subject to a viable store-review path and server-side maintenance control. No production action occurred.
 
-Prepared 2026-11-20. This is a plan inventory, not authorization to publish an app, push `main`, change production, or enable ownership. The detailed procedures remain in [the rollout plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md), [the next-steps record](MULTI_OWNER_NEXT_STEPS.md), and [the release packet](NATIVE_SECURITY_RELEASE_PACKET.md). Recheck every live value before execution.
+Prepared 2026-11-20. This is a plan inventory, not authorization to publish an app, push `main`, change production, or enable ownership. The detailed procedures remain in [the rollout plan](SUPABASE_PRODUCTION_ROLLOUT_PLAN.md), [the next-steps record](MULTI_OWNER_NEXT_STEPS.md), and [the release packet](../native-security/NATIVE_SECURITY_RELEASE_PACKET.md). Recheck every live value before execution.
 
 **Later 2026-11-21 update:** Ester reports publishing both security versions. Local multi-owner staging debug builds launched on iOS 26.5 Simulator and Android 37.1 emulator. Android synthetic sign-in and shared-dog UI passed with its flag disabled and temporarily enabled; the flag was restored. Read-only staging service calls reconstructed from the published binaries passed list/page/disabled-capability and one signed-image read. Native sign-in/ownership coverage on iOS, published-binary photo writes and installed-version adoption remain open. Native project assets were restored to production configuration after the staging build.
 
