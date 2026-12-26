@@ -8,6 +8,8 @@ The only remaining feature task is to merge `release/multi-owner-2026-12-26` int
 
 Short bootstrap and handoff; Notion is the task source of truth. Permanent coding instructions live in `AGENTS.md`. Release and prior-work status below reflect the user-provided handoff.
 
+After the ownership merge, the next planned merge is `fix/initial-map-location`. Decide on a dedicated or combined native store release after that merge. See the [follow-up release checklist](../dog-ownership/MULTI_OWNER_TO_STORES_CHECKLIST.md#follow-up-release--initial-map-location-2026-12-26) and [Notion ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
+
 ## Historical project context (superseded ownership release status)
 
 - 2026-10-28 old-client overlap: the additive `20261027100000` migration now preserves old solo-dog Storage writes until a service-only cutover switch is disabled. A service-only reconciliation scans actual legacy objects, accounts for late uploads/moves/deletions and main-photo selection, and queues private copies. Local real-Storage contract and full isolated suite passed. The migration and pending notification-preference column were applied to staging; its write switch remains enabled and no staging cutover was run. Production remains on the old schema. See [release readiness](../dog-ownership/DOG_OWNERSHIP_RELEASE_READINESS.md); this branch is intentionally unpushed because `main` pushes deploy the web client and Ester excluded another production deployment.

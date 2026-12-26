@@ -6,6 +6,16 @@ Production migration, activation, verification, signed builds and both store rev
 
 The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
 
+## Follow-up release — initial map location (2026-12-26)
+
+The location fix is implemented on `fix/initial-map-location` at `aa3ef97`. It restores the last known location on launch, applies the first live fix without animation, shows a loader when no location is saved, and preserves animation for explicit recentering. All 135 unit tests, lint, build and diff checks passed. Physical-device verification remains pending.
+
+- [ ] Complete the ownership merge into `main`, push and verify its Web deployment first.
+- [ ] Verify the location fix against the updated `main`, including first and repeat launches and a distant location. Merge `fix/initial-map-location` into `main`, push and verify the Web deployment.
+- [ ] After the location merge, decide with Ester whether to submit a dedicated iOS and Android update containing this fix alone or wait for additional fixes and release them together. The decision is open.
+
+Track the follow-up in [the location ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
+
 ## Store submission packet (2026-12-26)
 
 - Play Console accepted version code 13 sufficiently to show two warnings: 1,310 previously supported device models are no longer compatible and native debug symbols are missing. The minimum Android SDK rose from 24 (Android 7.0) to 26 (Android 8.0), required by Capacitor 9; actual affected active installs and model-level details must be checked in Play Console before the release decision. Inspection of all 16 merged release native `.so` files found exact byte identity to the signed AAB, no ELF symbol tables or DWARF debug sections, so no authentic native symbols can be recovered from this build. The signed R8 mapping is already bundled and independently preserved. Native symbol warning is advisory; no rebuild or dependency downgrade is planned.
