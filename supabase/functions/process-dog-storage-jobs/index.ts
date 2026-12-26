@@ -193,14 +193,19 @@ serve(async (request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const suppliedAuthorization = request.headers.get('Authorization');
+  const invokerSecret = Deno.env.get('DOG_STORAGE_WORKER_INVOKER_SECRET');
+  const suppliedInvokerSecret = request.headers.get('x-klavhub-worker-invoker');
 
   if (!supabaseUrl || !serviceRoleKey) {
     return jsonResponse({ error: 'Supabase environment is not configured' }, 500);
   }
 
-  // This endpoint is cron/service-only because every claimed job mutates Storage
-  // with service authority. User sessions must never reach this boundary.
-  if (suppliedAuthorization !== `Bearer ${serviceRoleKey}`) {
+  // The scheduled caller has its own narrow secret, so the general service-role
+  // key never needs to be placed in the database HTTP request queue.
+  if (
+    suppliedAuthorization !== `Bearer ${serviceRoleKey}` &&
+    (!invokerSecret || suppliedInvokerSecret !== invokerSecret)
+  ) {
     return jsonResponse({ error: 'Service authentication required' }, 401);
   }
 
