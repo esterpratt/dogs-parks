@@ -240,7 +240,10 @@
       }
     },
     "theme": {
-      "darkMode": "Dark mode"
+      "title": "Appearance",
+      "system": "Device setting",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "emailCallback": {

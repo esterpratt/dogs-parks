@@ -240,7 +240,10 @@
       }
     },
     "theme": {
-      "darkMode": "מצב לילה"
+      "title": "מצב תצוגה",
+      "system": "לפי המכשיר",
+      "light": "בהיר",
+      "dark": "כהה"
     }
   },
   "emailCallback": {

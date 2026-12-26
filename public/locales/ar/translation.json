@@ -240,7 +240,10 @@
       }
     },
     "theme": {
-      "darkMode": "الوضع الليلي"
+      "title": "المظهر",
+      "system": "إعداد الجهاز",
+      "light": "فاتح",
+      "dark": "داكن"
     }
   },
   "emailCallback": {

@@ -6,7 +6,6 @@ import { UserContext } from '../context/UserContext';
 import { useAppLogout } from '../hooks/useAppLogout';
 import { Button } from '../components/Button';
 import { EditUserModal } from '../components/profile/EditUserModal';
-import { ThemeToggle } from '../components/profile/ThemeToggle';
 import { PrevLinks } from '../components/PrevLinks';
 import styles from './Settings.module.scss';
 
@@ -41,9 +40,6 @@ const Settings = () => {
       <div className={styles.container}>
         <div className={styles.title}>{t('settings.title')}</div>
         <div className={styles.formContainer}>
-          <div className={styles.themeContainer}>
-            <ThemeToggle />
-          </div>
           <Button onClick={onEditUser} className={styles.button}>
             <Pencil size={24} />
             <span>{t('settings.editDetails')}</span>
