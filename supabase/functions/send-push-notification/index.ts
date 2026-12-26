@@ -58,6 +58,16 @@ serve(async (req) => {
     return ok({ ok: true });
   }
 
+  if (req.method !== 'POST') {
+    return ok({ error: 'Method not allowed' }, 405);
+  }
+
+  // The database webhook uses the service-role bearer. An ordinary signed-in
+  // user must never be able to trigger a privileged notification delivery.
+  if (!SERVICE_ROLE || req.headers.get('Authorization') !== `Bearer ${SERVICE_ROLE}`) {
+    return ok({ error: 'Service authentication required' }, 401);
+  }
+
   try {
     if (!FCM_SA_JSON) {
       return err({ error: 'FCM service account not configured' }, 500);

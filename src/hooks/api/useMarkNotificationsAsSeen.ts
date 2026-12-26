@@ -29,11 +29,16 @@ const useMarkNotificationsAsSeen = () => {
 
       // Update native badge
       if (Capacitor.isNativePlatform()) {
-        try {
-          await FirebaseMessaging.removeAllDeliveredNotifications();
-          await Badge.set({ count: 0 });
-        } catch (error) {
-          console.error('Failed to clear badge:', error);
+        // Clearing the icon badge must still run if the notification-tray
+        // cleanup fails, and vice versa.
+        const results = await Promise.allSettled([
+          FirebaseMessaging.removeAllDeliveredNotifications(),
+          Badge.clear(),
+        ]);
+        for (const result of results) {
+          if (result.status === 'rejected') {
+            console.error('Failed to clear badge or notifications:', result.reason);
+          }
         }
       }
     },

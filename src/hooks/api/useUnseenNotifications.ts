@@ -10,6 +10,7 @@ const useUnseenNotifications = () => {
     data: unseenNotifications = [],
     isLoading,
     isFetching,
+    isSuccess,
   } = useQuery({
     queryKey: ['unseenNotifications', userId],
     queryFn: () => getUnseenNotifications(userId!),
@@ -25,6 +26,7 @@ const useUnseenNotifications = () => {
     unseenNotifications,
     isLoading,
     isFetching,
+    isSuccess,
   };
 };
 

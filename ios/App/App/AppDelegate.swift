@@ -1,16 +1,38 @@
 import UIKit
 import Capacitor
 import FirebaseCore
+import UserNotifications
 
-class AppDelegate: NSObject, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Initialize Firebase
         FirebaseApp.configure()
+        // Capture a launch tap before the Capacitor bridge installs its own
+        // notification router. Once ready, the bridge takes over the delegate.
+        UNUserNotificationCenter.current().delegate = self
         
         // Override point for customization after application launch.
         return true
+    }
+
+    static func recordNotificationOpen(_ response: UNNotificationResponse) {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+              response.notification.request.trigger is UNPushNotificationTrigger else {
+            return
+        }
+        // Capacitor Preferences uses the CapacitorStorage UserDefaults prefix.
+        UserDefaults.standard.set("true", forKey: "CapacitorStorage.pending_notification_open")
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        Self.recordNotificationOpen(response)
+        completionHandler()
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

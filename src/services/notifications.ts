@@ -376,7 +376,8 @@ const getUnseenNotifications = async (userId: string) => {
     );
   } catch (error) {
     console.error('Error fetching unseen notifications (RPC):', error);
-    return [];
+    // An unsuccessful fetch must not be mistaken for a confirmed empty inbox.
+    throw error;
   }
 };
 
@@ -414,6 +415,7 @@ const markNotificationsSeen = async (
     }
   } catch (error) {
     console.error('Error marking notifications as seen:', error);
+    throw error;
   }
 };
 

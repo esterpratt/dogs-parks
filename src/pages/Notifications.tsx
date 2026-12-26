@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { Notification } from '../types/notification';
 import { useMarkNotificationsAsSeen } from '../hooks/api/useMarkNotificationsAsSeen';
 import { useUnseenNotifications } from '../hooks/api/useUnseenNotifications';
@@ -18,8 +19,12 @@ const Notifications = () => {
 
   const { markNotificationsAsSeen } = useMarkNotificationsAsSeen();
 
-  const { unseenNotifications, isLoading: isLoadingUnseen } =
-    useUnseenNotifications();
+  const {
+    unseenNotifications,
+    isLoading: isLoadingUnseen,
+    isFetching: isFetchingUnseen,
+    isSuccess: isUnseenSuccess,
+  } = useUnseenNotifications();
 
   const {
     historicalData,
@@ -30,7 +35,15 @@ const Notifications = () => {
   } = useSeenNotifications();
 
   useEffect(() => {
-    if (!unseenNotifications || unseenNotifications.length === 0) {
+    if (!isUnseenSuccess || isFetchingUnseen) {
+      return;
+    }
+    if (unseenNotifications.length === 0) {
+      // A push already seen on another device (or a direct test push) can
+      // leave an icon badge even when the refreshed inbox is empty.
+      if (Capacitor.isNativePlatform()) {
+        markNotificationsAsSeen({ notificationIds: [] }).catch(console.error);
+      }
       return;
     }
 
@@ -49,8 +62,8 @@ const Notifications = () => {
     ]);
 
     const newIds = newArrivals.map((notification) => notification.id);
-    markNotificationsAsSeen({ notificationIds: newIds });
-  }, [unseenNotifications, sessionNewIds, markNotificationsAsSeen]);
+    markNotificationsAsSeen({ notificationIds: newIds }).catch(console.error);
+  }, [unseenNotifications, sessionNewIds, markNotificationsAsSeen, isUnseenSuccess, isFetchingUnseen]);
 
   const historicalNotifications = useMemo(() => {
     return historicalData?.pages.flat() ?? [];
