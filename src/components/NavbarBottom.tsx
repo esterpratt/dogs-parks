@@ -8,7 +8,6 @@ import {
   Info,
   LogIn,
   Map,
-  MoonStar,
   PawPrint,
   Plus,
   Shield,
@@ -22,14 +21,11 @@ import { NavbarLogoutButton } from './NavbarLogoutButton';
 import { useUnseenNotificationsCount } from '../hooks/api/useUnseenNotificationsCount';
 import styles from './NavbarBottom.module.scss';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { useModeContext } from '../context/ModeContext';
-import { ModePreference } from '../types/theme';
+import { AppearanceSwitcher } from './AppearanceSwitcher';
 
 const NavbarBottom = () => {
   const { t } = useTranslation();
   const { userId } = useContext(UserContext);
-  const themePreference = useModeContext((state) => state.preference);
-  const setThemePreference = useModeContext((state) => state.setPreference);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const moreButtonRef = useRef(null);
@@ -199,22 +195,7 @@ const NavbarBottom = () => {
         </div>
         {/* Appearance is a device preference available to every visitor. */}
         <div className={styles.menuItem}>
-          <label className={classnames(styles.inner, styles.themeControl)}>
-            <MoonStar size={18} strokeWidth={2} />
-            <span className={styles.themeSelection}>
-              <span>{t('settings.theme.title')}</span>
-              <select
-                value={themePreference}
-                onChange={(event) =>
-                  setThemePreference(event.target.value as ModePreference)
-                }
-              >
-                <option value="system">{t('settings.theme.system')}</option>
-                <option value="light">{t('settings.theme.light')}</option>
-                <option value="dark">{t('settings.theme.dark')}</option>
-              </select>
-            </span>
-          </label>
+          <AppearanceSwitcher className={styles.inner} />
         </div>
         {userId ? (
           <div className={styles.menuItem}>

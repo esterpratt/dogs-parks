@@ -84,6 +84,8 @@
   position: absolute;
   z-index: 3000;
   width: 60%;
+  // Fit the appearance icons beside their label on narrow phones.
+  min-width: 272px;
   border: 1px solid $blue;
   bottom: calc(var(--safe-area-inset-bottom) + var(--navbar-height) + 2px);
   inset-inline-end: 12px;
@@ -124,31 +126,6 @@
       &.active {
         background-color: rgba($blue, 0.15);
       }
-    }
-  }
-
-  .theme-control {
-    svg {
-      flex-shrink: 0;
-    }
-  }
-
-  .theme-selection {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    flex: 1;
-
-    select {
-      width: 100%;
-      min-height: 32px;
-      font: inherit;
-      color: var(--color-text);
-      background-color: var(--background-color);
-      border: 1px solid var(--color-grey-bold);
-      border-radius: 6px;
-      padding: 4px;
     }
   }
 

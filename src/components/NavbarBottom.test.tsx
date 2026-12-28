@@ -34,12 +34,14 @@ it('lets a guest select an appearance from the bottom navigation menu', () => {
 
   const moreButton = document.querySelector('[data-test="navbar-more"]')!;
   fireEvent.click(moreButton);
-  const appearance = screen.getByRole('combobox') as HTMLSelectElement;
+  const getOption = (name: string) =>
+    screen.getByRole('button', { name: `settings.theme.${name}` });
 
-  expect(appearance.value).toBe('system');
+  expect(getOption('system').getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByText('nav.bottom.login')).toBeTruthy();
 
-  fireEvent.change(appearance, { target: { value: 'dark' } });
-  expect(appearance.value).toBe('dark');
+  fireEvent.click(getOption('dark'));
+  expect(getOption('dark').getAttribute('aria-pressed')).toBe('true');
+  expect(getOption('system').getAttribute('aria-pressed')).toBe('false');
   expect(localStorage.getItem('theme')).toBe('dark');
 });

@@ -1,0 +1,40 @@
+@use '../variables.scss' as *;
+
+.icon {
+  flex-shrink: 0;
+}
+
+.options {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  // The negative block margin keeps this row as tall as the other menu rows.
+  margin-block: -10px;
+  margin-inline-start: auto;
+  padding: 2px;
+  border-radius: 10px;
+  background-color: rgba($blue, 0.15);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $blue;
+  cursor: pointer;
+
+  &.selected {
+    background-color: $blue;
+    color: $white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text);
+  }
+}
