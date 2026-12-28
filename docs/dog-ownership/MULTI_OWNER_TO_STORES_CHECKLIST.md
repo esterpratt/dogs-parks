@@ -2,22 +2,22 @@
 
 For the cross-project branch and release order, see the [central release plan](../RELEASE_PLAN.md).
 
-## Current release status — 2026-12-26
+## Current release status — 2026-12-28
 
-Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+Production migration, activation, signed builds and both store review submissions are complete. Apple approved iOS 1.2.6 (15), as reported by Ester on 2026-12-27; its public release is not confirmed. Android 1.0.11 (13) is awaiting Google Play approval.
 
-The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+The ownership release was merged into `main` and deployed to the Web on 2026-12-28, without waiting for Android approval. Ownership is enabled for iOS build 15, Android build 13 and Web build 1. Do not disable the Web flag while this client is live: it would return to the blocked legacy photo path. Production Web viewing was verified; photo upload/deletion, dog edits and a dog with several owners remain to be verified there. Store publication still needs separate approval. The [central release plan](../RELEASE_PLAN.md) holds the current order; the plans below are retained as historical execution records.
 
 ## Follow-up release — initial map location (2026-12-26)
 
 The location fix is implemented on `fix/initial-map-location` at `aa3ef97`. It restores the last known location on launch, applies the first live fix without animation, shows a loader when no location is saved, and preserves animation for explicit recentering. All 135 unit tests, lint, build and diff checks passed. Physical-device verification remains pending.
 
-- [ ] Complete the ownership merge into `main`, push and verify its Web deployment first.
-- [ ] Verify the location fix against the updated `main`, including first and repeat launches and a distant location. Merge `fix/initial-map-location` into `main`, push and verify the Web deployment.
-- [ ] Verify the appearance fix after the location deployment and against the updated `main`. Merge `fix/system-theme-menu` into `main`, push and verify the Web deployment.
+- [x] Complete the ownership merge into `main`, push and verify its Web deployment first.
+- [x] Verify the location fix on Web, including first and repeat launches and a distant location; merge, push and verify the Web deployment. Done on 2026-12-28. iPhone and Android emulator checks remain for the next native release.
+- [x] Verify the appearance fix on Web after the location deployment; merge, push and verify the Web deployment. Done on 2026-12-28. iPhone and Android emulator checks remain for the next native release.
 - [ ] After both fixes are verified, decide with Ester on the next iOS and Android release scope. A combined release containing location and appearance is recommended. Confirm version/build numbers in the stores, build/sign against the merged source, verify the native candidates, and obtain the existing separate approvals for store submission and public publication.
 
-The appearance fix is implemented on `fix/system-theme-menu` at `f38919d`, based on `fix/initial-map-location` at `7d80a35`. It defaults to device appearance, follows system changes, preserves explicit choices and exposes the device/light/dark selector in the menu for guests and signed-in users. All 138 unit tests, lint, build and diff checks passed. Before merging, verify initial system appearance, live system changes, manual override and persistence after relaunch, returning to device mode, and guest/signed-in menu access on Web, iPhone and the Android emulator. The native and browser manual checks are pending. No database migrations are needed for this fix.
+The appearance fix is implemented on `fix/system-theme-menu` at `f38919d`, based on `fix/initial-map-location` at `7d80a35`. It defaults to device appearance, follows system changes, preserves explicit choices and exposes the device/light/dark selector in the menu for guests and signed-in users. All 138 unit tests, lint, build and diff checks passed. Browser checks of these behaviors passed on 2026-12-28 as a guest; iPhone and Android emulator checks are pending. No database migrations are needed for this fix.
 
 Track the follow-up in [the location ticket](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
 

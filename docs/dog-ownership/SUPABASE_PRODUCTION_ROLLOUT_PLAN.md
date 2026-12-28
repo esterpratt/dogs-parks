@@ -1,10 +1,10 @@
 # Supabase production upgrade and ownership release
 
-## Current release status — 2026-12-26
+## Current release status — 2026-12-28
 
-Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+Production migration, activation, signed builds and both store review submissions are complete. Apple approved iOS 1.2.6 (15), as reported by Ester on 2026-12-27; its public release is not confirmed. Android 1.0.11 (13) is awaiting Google Play approval.
 
-The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+The ownership release was merged into `main` and deployed to the Web on 2026-12-28, without waiting for Android approval. Ownership is enabled for iOS build 15, Android build 13 and Web build 1. Do not disable the Web flag while this client is live: it would return to the blocked legacy photo path. Production Web viewing was verified; photo upload/deletion, dog edits and a dog with several owners remain to be verified there. Store publication still needs separate approval. The [central release plan](../RELEASE_PLAN.md) holds the current order; the plans below are retained as historical execution records.
 
 **2026-11-21 sequencing correction:** A staging test reproduced the published `e91160c` table-presence switch using private `dog_images` metadata while an older client could still write readable files directly to `users` with flags disabled. Those late old files were absent from the published client's image list. The P5 framework below must not be used as a prolonged “backend first, old photo writes open” overlap. With Ester's chosen app-update boundary, the current candidate is to publish tested new clients with an old-backend fallback first, then combine the approved schema/Edge change, controlled write pause, photo reconciliation and enablement in a short reviewed window. Store-review access while production lacks the feature and a real maintenance control remain blockers. See [the current execution draft](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md) for hold points. This correction changes no production state.
 

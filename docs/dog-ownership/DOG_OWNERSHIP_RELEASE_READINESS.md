@@ -1,10 +1,10 @@
 # Shared dog ownership release readiness
 
-## Current release status — 2026-12-26
+## Current release status — 2026-12-28
 
-Production migration, activation, verification, signed builds and both store review submissions are complete. iOS 1.2.6 (15) and Android 1.0.11 (13) are awaiting store approval.
+Production migration, activation, signed builds and both store review submissions are complete. Apple approved iOS 1.2.6 (15), as reported by Ester on 2026-12-27; its public release is not confirmed. Android 1.0.11 (13) is awaiting Google Play approval.
 
-The only remaining feature task is to merge `release/multi-owner-2026-12-26` into `main` as soon as **both** mobile versions are approved, then push `main` and verify the resulting Web deployment. A `main` push publishes the Web client. Until both approvals are confirmed, keep the release branch separate from `main`. Store publication controls remain subject to the previously agreed separate approval. The historical plans below are retained as execution records; this status supersedes their earlier pending steps.
+The ownership release was merged into `main` and deployed to the Web on 2026-12-28, without waiting for Android approval. Ownership is enabled for iOS build 15, Android build 13 and Web build 1. Do not disable the Web flag while this client is live: it would return to the blocked legacy photo path. Production Web viewing was verified; photo upload/deletion, dog edits and a dog with several owners remain to be verified there. Store publication still needs separate approval. The [central release plan](../RELEASE_PLAN.md) holds the current order; the plans below are retained as historical execution records.
 
 **2026-11-21 partial backup continuation:** A read-only, production-linked Supabase CLI export saved `public` schema and data SQL privately. Its two files passed SHA-256 and permission checks; 23 schema/data tables and 1,682 COPY rows matched the prior private snapshot's per-table counts. The dump was then loaded into a networkless disposable PostgreSQL 15.8 container; every public row value matched the snapshot, and the container was removed. Four outbound webhook triggers were omitted only from the local restore to avoid external calls. This is an additional application-data preservation and database restore check, not a full Auth/Storage/settings backup or a proved running-service recovery. The exact evidence and remaining gates are in [the execution draft](MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md).
 

@@ -1,6 +1,6 @@
 # KlavHub release plan
 
-Last updated: 2026-12-26 (Israel time).
+Last updated: 2026-12-28 (Israel time).
 
 This is the central overview of active branches, pending releases and the order of deployment across Web, iOS and Android. Detailed verification and release evidence remain in the linked project documents. Update this plan when a branch, store review, merge or deployment changes status.
 
@@ -8,10 +8,10 @@ This is the central overview of active branches, pending releases and the order 
 
 | Platform | Current status | Next action |
 |---|---|---|
-| Web | The last recorded remote main is `f1c4df3`. The ownership release is still pending. | After both native ownership reviews are approved, merge the ownership release, push main and verify Vercel production. |
-| iOS | Version 1.2.5 (14) was previously reported published. Version 1.2.6 (15), including shared ownership, was submitted for review on 2026-12-26. | Confirm Apple approval and obtain separate public release approval. |
+| Web | The ownership release (`6214d66`), location fix (`7d80a35`) and appearance fix (`8337530`) were pushed to main and deployed on 2026-12-28. The Web ownership flag is enabled. | Verify photo upload/deletion, dog edits and the shared ownership journey in production. |
+| iOS | Version 1.2.5 (14) was previously reported published. Version 1.2.6 (15), including shared ownership, was submitted for review on 2026-12-26 and approved by Apple, as reported by Ester on 2026-12-27. Public release is not confirmed. | Obtain separate public release approval, release and verify availability. This does not depend on Android. |
 | Android | Version 1.0.10 (12) was previously reported published. Version 1.0.11 (13), including shared ownership, was submitted for review on 2026-12-26. | Confirm Google Play approval, review the device compatibility warning and obtain separate publication approval. |
-| Supabase production | Ownership migrations, photo reconciliation, server functions and scheduled worker deployment completed. The write gate is open. Ownership is enabled for iOS build 15 and Android build 13; Web remains disabled. | Verify the current flags and production health at the Web rollout. Enable Web ownership only after the existing separate authorization and verification. |
+| Supabase production | Ownership migrations, photo reconciliation, server functions and scheduled worker deployment completed. The write gate is open. Ownership is enabled for iOS build 15, Android build 13 and, since 2026-12-28, Web build 1. | Verify production Web behavior. Do not disable the Web flag while the release client is live: it would return to the blocked legacy photo path. |
 
 Store review and publication status is based on the last recorded handoff. Live store availability and Vercel deployment status were not independently refreshed for this documentation update.
 
@@ -21,10 +21,10 @@ Git snapshot from 2026-12-26, before this documentation update. Remote-tracking 
 
 | Branch | Last recorded commit | Status and contents | Pending action |
 |---|---|---|---|
-| `main` | `b1191e6` | Local integration branch, 20 commits ahead of `origin/main` | Keep the current release gate until both native ownership approvals. |
-| `release/multi-owner-2026-12-26` | `6214d66` | Pushed and matches its remote-tracking branch; 22 commits ahead of local main. Includes shared dog ownership, security upgrades, notification and gallery corrections. | Merge first, then push main and verify Web deployment. |
-| `fix/initial-map-location` | `7d80a35` (fix `aa3ef97`) | Local branch based on the ownership release, two commits ahead. All 135 unit tests, lint, build and diff checks passed. | Verify on the updated main and devices, then merge second. |
-| `fix/system-theme-menu` | `c9a5bbb` (fix `f38919d`) | Local branch based on the map-location fix. All 138 unit tests, lint, build and diff checks passed. | Verify automatic and manual appearance on Web and devices, then merge third. |
+| `main` | `8337530`, followed by this documentation update | Matches `origin/main`; includes the ownership release and both fixes since 2026-12-28 | Source for the next native release. |
+| `release/multi-owner-2026-12-26` | `6214d66` | Pushed and matches its remote-tracking branch; merged into `main` on 2026-12-28. Includes shared dog ownership, security upgrades, notification and gallery corrections. | None. The branch can be cleaned up after Web verification. |
+| `fix/initial-map-location` | `7d80a35` (fix `aa3ef97`) | Merged into `main` and deployed to the Web on 2026-12-28. All 135 unit tests, lint, build and browser checks passed. | Verify on iPhone and Android emulator before the next native release. |
+| `fix/system-theme-menu` | `8337530` (fix `f38919d`) | Merged into `main` and deployed to the Web on 2026-12-28. All 138 unit tests, lint, build and browser checks passed. | Verify on iPhone and Android emulator before the next native release. |
 
 The branch ancestry is linear:
 
@@ -44,9 +44,17 @@ A push to main automatically publishes the Web client. Preserve the separate dep
 
 - [x] Complete production migration, server deployment, activation, production reviewer journey and physical iPhone Push verification.
 - [x] Build, sign, upload and submit iOS 1.2.6 (15) and Android 1.0.11 (13).
-- [ ] Confirm that both versions have passed store review.
-- [ ] After both approvals, merge `release/multi-owner-2026-12-26` into `main`, push and verify the Vercel production deployment.
-- [ ] Verify production Web behavior with the upgraded backend, including guest access and signed-in legacy solo operations. Confirm the Web compatibility state and obtain the existing separate authorization before enabling ownership on Web. Once enabled, verify the shared ownership journey.
+- [x] Apple approved iOS 1.2.6 (15), as reported by Ester on 2026-12-27.
+- [ ] Confirm that Google Play approved Android 1.0.11 (13). This does not block the Web release.
+- [x] Verify production read-only: the ownership flags for each platform and the block on legacy direct dog-photo writes. Verified 2026-12-28; legacy writes are blocked.
+- [x] Obtain separate authorization and enable the Web ownership flag immediately before the push. Ester authorized it; enabled with minimum build 1 and verified in the database on 2026-12-28. This may expose shared ownership on the currently live Web client.
+- [x] Merge only `release/multi-owner-2026-12-26` into `main` and push. Fast-forwarded to `6214d66` on 2026-12-28 after lint, 132 unit tests and build passed.
+- [x] Verify the Vercel production deployment. The live site served the release code on 2026-12-28; signed-in behavior is covered by the next item.
+- [x] Verify production Web viewing on 2026-12-28: guest map, parks and park page, guest block on dog pages, signed-in dog list, dog page, photos, gallery and the owners tab of a solo dog.
+- [ ] Verify production Web changes: photo upload and deletion, solo dog edits and the shared ownership journey.
+
+**Why the flag comes before the push (code review, 2026-12-27; not tested in production):** the release client selects the dog API by the Web flag in `src/services/dog-backend.ts`. While the flag is off it uses the legacy photo path, whose direct writes were disabled in the production cutover, so photo uploads are expected to fail and displayed photos may be stale. The currently live client selects the new API when the compatibility table exists, regardless of the flag. This order replaces the earlier plan to deploy first and enable the flag afterwards, and the earlier gate that waited for both store approvals.
+
 - [ ] Confirm public release authorization for each native store, complete publication and verify actual availability and installed versions. Address the recorded Android compatibility warning before the publication decision.
 
 Detailed checklist: [Shared ownership store and Web release](dog-ownership/MULTI_OWNER_TO_STORES_CHECKLIST.md). Production evidence: [Production execution record](dog-ownership/MULTI_OWNER_PRODUCTION_EXECUTION_DRAFT.md).
@@ -54,16 +62,18 @@ Detailed checklist: [Shared ownership store and Web release](dog-ownership/MULTI
 ### 2. Initial map-location fix
 
 - [x] Implement the fix and pass automated checks.
-- [ ] After the ownership Web deployment, verify the branch against the updated main. Cover first launch without a saved location, repeat launch with a saved location, first live location fix from a distant location and explicit recentering on Web, physical iPhone and Android emulator.
-- [ ] Merge `fix/initial-map-location` into `main`, push, and verify the Web deployment.
+- [x] Verify on Web (2026-12-28): launch without a saved location while location is denied, repeat launch with a saved location, live fix from a distant location (simulated) and explicit recentering.
+- [ ] Verify the same journeys on a physical iPhone and the Android emulator.
+- [x] Merge `fix/initial-map-location` into `main`, push, and verify the Web deployment.
 
 Task: [Fix location](https://app.notion.com/p/18b4e04c2ff180c88120e8ce5adc4256).
 
 ### 3. Device appearance and guest menu fix
 
 - [x] Implement the fix and pass automated checks.
-- [ ] After the location Web deployment, verify the branch against the updated main. Cover initial device light/dark preference, system changes while automatic mode is selected, explicit light/dark override, persistence after relaunch, switching back to system mode and menu access for guests and signed-in users on Web, physical iPhone and Android emulator.
-- [ ] Merge `fix/system-theme-menu` into `main`, push, and verify the Web deployment.
+- [x] Verify on Web as a guest (2026-12-28): device preference, system changes in automatic mode, manual override, persistence after reload, return to system mode and menu access.
+- [ ] Verify the same journeys on a physical iPhone and the Android emulator, and menu access for signed-in users.
+- [x] Merge `fix/system-theme-menu` into `main`, push, and verify the Web deployment.
 
 No additional database migration is needed for either client fix.
 
