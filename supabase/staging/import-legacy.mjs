@@ -189,7 +189,7 @@ for (const bucket of ["users", "parks", "dogs"]) {
   if (buckets.some((candidate) => candidate.id === bucket)) {
     requireSuccess(
       await client.storage.updateBucket(bucket, {
-        public: bucket !== "dogs",
+        public: bucket === "parks",
         fileSizeLimit,
       }),
       "Configure legacy bucket",
@@ -197,7 +197,7 @@ for (const bucket of ["users", "parks", "dogs"]) {
   } else {
     requireSuccess(
       await client.storage.createBucket(bucket, {
-        public: bucket !== "dogs",
+        public: bucket === "parks",
         fileSizeLimit,
       }),
       "Create legacy bucket",
@@ -301,7 +301,7 @@ for (const object of fixture.objects) {
 for (const bucket of ["users", "parks", "dogs"]) {
   requireSuccess(
     await client.storage.updateBucket(bucket, {
-      public: bucket !== "dogs",
+      public: bucket === "parks",
       fileSizeLimit: 256000,
     }),
     "Restore source bucket limit",

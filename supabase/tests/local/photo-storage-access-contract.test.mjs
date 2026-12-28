@@ -92,7 +92,7 @@ test('photo storage access contract', async (suite) => {
       assert.equal((await fetch(publicUrl)).status, 200);
     });
 
-    await suite.test('limits user files to their owner and hides listings from guests', async () => {
+    await suite.test('limits user files to their owner and keeps them private', async () => {
       const path = `${owner.id}/photo.jpeg`;
       const foreignPath = `${owner.id}/foreign.jpeg`;
       const stolenPath = `${other.id}/stolen.jpeg`;
@@ -107,7 +107,11 @@ test('photo storage access contract', async (suite) => {
       assert.deepEqual(await readBytes('users', path), original);
 
       assert.deepEqual(requireData(await guest.storage.from('users').list(owner.id), 'guest list'), []);
-      assert.equal(requireData(await bucket.list(owner.id), 'signed-in list').length, 1);
+      assert.deepEqual(requireData(await bucket.list(owner.id), 'other user list'), []);
+      assert.ok((await bucket.download(path)).error);
+      const { data: { publicUrl } } = guest.storage.from('users').getPublicUrl(path);
+      assert.equal((await fetch(publicUrl)).ok, false, 'public URL must not serve a user file');
+      requireData(await owner.client.storage.from('users').download(path), 'download own file');
     });
   } finally {
     for (const [bucket, paths] of Object.entries(files)) {
